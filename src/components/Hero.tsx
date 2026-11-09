@@ -1,7 +1,11 @@
+import { DecorativeFrame } from './DecorativeFrame'
+import { OrnamentalDivider } from './OrnamentalDivider'
+
 export function Hero() {
   return (
     <section className="welcome" id="welcome" aria-labelledby="welcome-title">
       <div className="welcome__paper">
+        <DecorativeFrame className="welcome__frame" />
         <p className="welcome__chapter">Chapter 01 <span>·</span> A small hello</p>
         <div className="welcome__portrait-wrap">
           <img
@@ -20,9 +24,7 @@ export function Hero() {
             <br />
             <span>Archive</span>
           </h1>
-          <span className="welcome__rule" aria-hidden="true">
-            ❧
-          </span>
+          <OrnamentalDivider asset="rose" className="welcome__rule" />
           <p className="welcome__message">
             Welcome to my little corner of the web — a home for collected
             thoughts, creative work, and things I want to keep close.

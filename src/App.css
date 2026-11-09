@@ -21,9 +21,6 @@
   grid-template-columns: 58px minmax(200px, 1fr) minmax(210px, 300px) 28px;
   align-items: center;
   gap: 16px;
-  border: 1px solid var(--antique-gold);
-  outline: 1px solid rgb(182 154 96 / 30%);
-  outline-offset: 3px;
   background-color: var(--ink);
   background-image: repeating-linear-gradient(
     0deg,
@@ -32,6 +29,60 @@
     transparent 1px,
     transparent 5px
   );
+}
+
+.decorative-frame {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.repeating-border {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 24px;
+  background-image: url('/assets/roses-frame.png');
+  background-position: center;
+  background-repeat: repeat-x;
+  background-size: 320px 24px;
+}
+
+.decorative-frame__edge--top {
+  top: -12px;
+}
+
+.decorative-frame__edge--bottom {
+  bottom: -12px;
+  transform: scaleY(-1);
+}
+
+.masthead,
+.sidebar,
+.welcome__paper,
+.news-note,
+.update-panel,
+.listening-note,
+.interests-note,
+.arcana-link {
+  isolation: isolate;
+}
+
+.masthead__frame,
+.sidebar__frame,
+.welcome__frame,
+.news-note__frame,
+.update-panel__frame,
+.listening-note__frame,
+.interests-note__frame,
+.arcana-link__frame {
+  z-index: -1;
+}
+
+.masthead > :not(.masthead__frame) {
+  position: relative;
+  z-index: 1;
 }
 
 .masthead__sigil {
@@ -52,6 +103,13 @@
   min-width: 0;
 }
 
+.masthead__title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.35fr) auto minmax(0, 0.35fr);
+  align-items: center;
+  gap: 7px;
+}
+
 .masthead__eyebrow {
   margin: 0 0 2px;
   color: var(--dusty-rose);
@@ -67,6 +125,19 @@
   font-size: clamp(20px, 3vw, 31px);
   letter-spacing: 0.035em;
   line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.masthead__dragon {
+  display: block;
+  width: 100%;
+  max-width: 124px;
+  height: auto;
+}
+
+.masthead__dragon--right {
+  transform: scaleX(-1);
 }
 
 .masthead__banner-slot {
@@ -74,13 +145,12 @@
   padding: 8px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
   gap: 4px;
-  border: 1px dashed rgb(182 154 96 / 58%);
   text-align: center;
 }
 
-.masthead__banner-label,
 .masthead__updated {
   color: var(--antique-gold);
   font-size: 9px;
@@ -115,31 +185,9 @@
   position: relative;
   min-height: 590px;
   padding: 17px 13px 20px;
-  border: 1px solid rgb(182 154 96 / 66%);
-  border-top: 3px double var(--antique-gold);
-  border-bottom: 3px double var(--antique-gold);
   color: var(--parchment);
   background-color: rgb(23 19 22 / 43%);
   transform: rotate(-0.25deg);
-}
-
-.sidebar::before,
-.sidebar::after {
-  position: absolute;
-  left: 50%;
-  width: 72%;
-  height: 1px;
-  background: rgb(182 154 96 / 55%);
-  content: '';
-  transform: translateX(-50%);
-}
-
-.sidebar::before {
-  top: 5px;
-}
-
-.sidebar::after {
-  bottom: 5px;
 }
 
 .sidebar__seal {
@@ -156,7 +204,9 @@
 }
 
 .sidebar__label {
+  position: relative;
   margin: 0 0 8px;
+  padding-bottom: 7px;
   color: var(--antique-gold);
   font-family: var(--editorial);
   font-size: 14px;
@@ -164,16 +214,33 @@
   text-align: center;
 }
 
+.sidebar__label::after {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 10px;
+  background-image: url('/assets/roses-frame3.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% auto;
+  content: '';
+  pointer-events: none;
+}
+
 .sidebar-nav {
   display: grid;
 }
 
 .sidebar-nav__link {
-  padding: 8px 3px;
+  padding: 8px 3px 12px;
   display: flex;
   align-items: baseline;
   gap: 7px;
-  border-bottom: 1px dotted rgb(182 154 96 / 38%);
+  background-image: url('/assets/roses-frame.png');
+  background-repeat: repeat-x;
+  background-position: bottom;
+  background-size: 160px 12px;
   color: var(--pale-lilac);
   font-family: var(--editorial);
   font-size: 15px;
@@ -196,7 +263,12 @@
 .sidebar-nav__link--arcana {
   margin: 4px -5px;
   padding: 8px 6px;
-  border: 1px double var(--antique-gold);
+  background-image:
+    url('/assets/roses-frame.png'),
+    url('/assets/roses-frame.png');
+  background-position: top center, bottom center;
+  background-repeat: repeat-x;
+  background-size: 160px 12px;
   color: var(--parchment);
   background-color: rgb(168 63 64 / 25%);
 }
@@ -208,6 +280,27 @@
   font-size: 22px;
   line-height: 1;
   text-align: center;
+}
+
+.sidebar__rose-divider {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sidebar__decorations {
+  width: fit-content;
+  max-width: 100%;
+  margin: 9px auto;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar__bats {
+  width: 48px;
+  height: auto;
 }
 
 .asset-slot {
@@ -255,9 +348,6 @@
   position: relative;
   min-height: 358px;
   padding: 27px 19px 24px 36%;
-  border: 1px solid rgb(182 154 96 / 84%);
-  outline: 1px solid rgb(182 154 96 / 34%);
-  outline-offset: 4px;
   color: var(--dark-plum);
   background-color: var(--parchment);
   background-image:
@@ -270,7 +360,12 @@
 .welcome__paper::before {
   position: absolute;
   inset: 5px;
-  border: 1px dotted rgb(52 32 57 / 43%);
+  background-image:
+    url('/assets/roses-frame3.png'),
+    url('/assets/roses-frame3.png');
+  background-repeat: repeat-x;
+  background-position: top center, bottom center;
+  background-size: 190px 14px;
   content: '';
   pointer-events: none;
 }
@@ -373,14 +468,10 @@
 }
 
 .welcome__rule {
-  width: 70%;
+  width: 72%;
+  height: auto;
   margin: 11px auto 8px;
   display: block;
-  color: var(--antique-gold);
-  font-family: var(--editorial);
-  font-size: 19px;
-  line-height: 0.8;
-  text-align: center;
 }
 
 .welcome__message {
@@ -402,7 +493,10 @@
 
 .welcome__arcana {
   padding-bottom: 3px;
-  border-bottom: 1px solid var(--crimson);
+  background-image: url('/assets/roses-frame3.png');
+  background-repeat: repeat-x;
+  background-position: bottom;
+  background-size: 150px 11px;
   color: var(--crimson);
   font-family: var(--editorial);
   font-size: 14px;
@@ -471,12 +565,15 @@
 }
 
 .update-panel {
+  position: relative;
   min-height: 225px;
   padding: 15px 13px 13px;
-  border: 1px solid var(--antique-gold);
-  border-top: 4px double var(--antique-gold);
   color: var(--dark-plum);
   background-color: var(--parchment);
+  background-image:
+    radial-gradient(ellipse at 14% 20%, rgb(113 85 117 / 7%) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 78% 72%, rgb(168 63 64 / 5%) 0 1px, transparent 2px);
+  background-size: 13px 15px, 17px 21px;
   transform: rotate(0.5deg);
 }
 
@@ -487,10 +584,13 @@
 }
 
 .update-list li {
-  padding: 7px 0;
-  border-top: 1px dotted rgb(52 32 57 / 35%);
+  padding: 11px 0 7px;
   display: grid;
   gap: 2px;
+  background-image: url('/assets/roses-frame.png');
+  background-repeat: repeat-x;
+  background-position: top;
+  background-size: 120px 9px;
   font-family: var(--editorial);
   font-size: 13px;
   line-height: 1.2;
@@ -514,8 +614,6 @@
   position: relative;
   min-height: 154px;
   padding: 17px 12px 12px 20px;
-  border-left: 4px double var(--antique-gold);
-  border-bottom: 1px solid var(--antique-gold);
   color: var(--parchment);
   background-color: rgb(113 85 117 / 38%);
   transform: rotate(-0.7deg);
@@ -545,12 +643,20 @@
 
 .interests-note {
   min-height: 127px;
-  padding: 14px 15px 12px;
-  border: 1px dashed rgb(182 154 96 / 82%);
+  padding: 14px 42px 12px 15px;
+  position: relative;
   color: var(--dark-plum);
   background: var(--pale-lilac);
   clip-path: polygon(0 0, 97% 2%, 100% 94%, 4% 100%);
   transform: rotate(0.8deg);
+}
+
+.interests-note__roses {
+  position: absolute;
+  top: 27px;
+  right: 7px;
+  width: 29px;
+  height: auto;
 }
 
 .interests-note h2 {
@@ -578,7 +684,6 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  border: 1px solid rgb(182 154 96 / 65%);
   color: var(--parchment);
   background-color: rgb(23 19 22 / 36%);
   transform: rotate(-0.4deg);
@@ -616,10 +721,12 @@
   margin: 0;
 }
 
-.news-note > .asset-slot {
+.news-note__ornament {
   position: absolute;
   right: 12px;
   bottom: 9px;
+  width: min(42%, 150px);
+  height: auto;
 }
 
 .arcana-link {
@@ -630,9 +737,6 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border: 1px double var(--antique-gold);
-  outline: 1px solid rgb(182 154 96 / 35%);
-  outline-offset: 3px;
   color: var(--parchment);
   background-color: var(--crimson);
   text-decoration: none;
@@ -644,6 +748,13 @@
   font-size: 8px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.arcana-link__sword {
+  display: block;
+  width: min(70%, 220px);
+  height: auto;
+  margin: 4px 0;
 }
 
 .arcana-link__title {
@@ -668,7 +779,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid rgb(182 154 96 / 66%);
   color: var(--pale-lilac);
   font-family: var(--editorial);
   font-size: 12px;
@@ -677,6 +787,11 @@
 
 .site-footer .asset-slot {
   flex-shrink: 0;
+}
+
+.site-footer__divider {
+  width: min(22%, 180px);
+  height: auto;
 }
 
 .site-footer p {
@@ -745,16 +860,25 @@
     font-size: clamp(17px, 5vw, 23px);
   }
 
+  .masthead__title-row {
+    gap: 3px;
+  }
+
+  .masthead__dragon {
+    max-width: 46px;
+  }
+
   .masthead__banner-slot {
     min-height: 0;
     padding: 0;
+    align-items: flex-start;
     grid-column: 2 / 3;
     border: 0;
     text-align: left;
   }
 
-  .masthead__banner-label {
-    font-size: 7px;
+  .masthead__dragon {
+    width: min(100%, 150px);
   }
 
   .masthead__updated {
@@ -777,7 +901,6 @@
   .sidebar {
     min-height: 0;
     padding: 9px 10px;
-    border: 1px solid rgb(182 154 96 / 66%);
     transform: none;
   }
 
@@ -785,6 +908,7 @@
   .sidebar__label,
   .sidebar__divider,
   .sidebar__small-note,
+  .sidebar__decorations,
   .sidebar > .asset-slot {
     display: none;
   }
@@ -796,17 +920,15 @@
 
   .sidebar-nav__link {
     min-height: 31px;
-    padding: 7px 3px;
+    padding: 7px 3px 9px;
     justify-content: center;
-    border: 0;
-    border-bottom: 1px dotted rgb(182 154 96 / 40%);
+    background-size: 120px 9px;
     font-size: 13px;
     white-space: nowrap;
   }
 
   .sidebar-nav__link--arcana {
     margin: 0;
-    border: 1px double var(--antique-gold);
     white-space: normal;
   }
 
@@ -850,7 +972,6 @@
     left: 9px;
     max-width: none;
     padding: 14px 15px 13px;
-    border: 1px solid rgb(182 154 96 / 63%);
     background: rgb(232 220 207 / 96%);
     box-shadow: 2px 3px 0 rgb(52 32 57 / 17%);
   }
@@ -972,6 +1093,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .homepage-gif,
+  .sidebar__decorations {
+    display: none !important;
+  }
+
   *,
   *::before,
   *::after {

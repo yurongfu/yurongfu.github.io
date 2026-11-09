@@ -1,5 +1,7 @@
 import { Hero } from './components/Hero'
 import { Navigation } from './components/Navigation'
+import { DecorativeFrame } from './components/DecorativeFrame'
+import { OrnamentalDivider } from './components/OrnamentalDivider'
 import { PetalCursorTrail } from './components/PetalCursorTrail'
 import './App.css'
 
@@ -19,6 +21,7 @@ function App() {
 
       <div className="site-layout">
         <aside className="sidebar" aria-label="Site sidebar">
+          <DecorativeFrame className="sidebar__frame" />
           <div className="sidebar__seal" aria-hidden="true">
             Y
           </div>
@@ -42,12 +45,17 @@ function App() {
           </nav>
 
           <div className="sidebar__divider" aria-hidden="true">
-            <span>❧</span>
+            <OrnamentalDivider asset="rose-vine" className="sidebar__rose-divider" />
           </div>
 
           <p className="sidebar__label">Web decorations</p>
-          <AssetSlot label="animated bat GIF" />
-          <AssetSlot label="88 × 31 site button" />
+          <div className="sidebar__decorations">
+            <img
+              className="homepage-gif sidebar__bats"
+              src="/assets/bats_gif.gif"
+              alt=""
+            />
+          </div>
           <AssetSlot label="vintage star graphic" />
 
           <p className="sidebar__small-note">
@@ -61,6 +69,7 @@ function App() {
           <Hero />
 
           <section className="news-note" id="news" aria-labelledby="news-title">
+            <DecorativeFrame className="news-note__frame" />
             <div className="news-note__stamp" aria-hidden="true">
               NEWS
               <br />
@@ -75,11 +84,13 @@ function App() {
                 <span className="placeholder-copy">[Placeholder: add a site update here.]</span>
               </p>
             </div>
-            <AssetSlot label="ornate divider artwork" />
+            <OrnamentalDivider asset="moon-roses" className="news-note__ornament" />
           </section>
 
           <a className="arcana-link" href="#projects" id="projects">
+            <DecorativeFrame className="arcana-link__frame" />
             <span className="arcana-link__index">✦ A door to the collection ✦</span>
+            <OrnamentalDivider asset="sword" className="arcana-link__sword" />
             <span className="arcana-link__title">Enter Projects / Arcana</span>
             <span className="arcana-link__arrow" aria-hidden="true">
               ↗
@@ -89,6 +100,7 @@ function App() {
 
         <aside className="right-rail" aria-label="Personal notes">
           <section className="update-panel" id="updates" aria-labelledby="updates-title">
+            <DecorativeFrame className="update-panel__frame" />
             <p className="panel-kicker">Fresh ink · 01</p>
             <h2 id="updates-title">Latest updates</h2>
             <ul className="update-list">
@@ -108,6 +120,7 @@ function App() {
           </section>
 
           <section className="listening-note" aria-labelledby="listening-title">
+            <DecorativeFrame className="listening-note__frame" />
             <span className="listening-note__ornament" aria-hidden="true">
               ♫
             </span>
@@ -118,9 +131,15 @@ function App() {
           </section>
 
           <section className="interests-note" aria-labelledby="interests-title">
+            <DecorativeFrame className="interests-note__frame" />
             <p className="panel-kicker">On the mind</p>
             <h2 id="interests-title">Current interests</h2>
             <p className="placeholder-copy">[Placeholder: add current interests.]</p>
+            <img
+              className="homepage-gif interests-note__roses"
+              src="/assets/roses.gif"
+              alt=""
+            />
             <div className="interests-note__scribble" aria-hidden="true">
               ✧ · · · ✧
             </div>
@@ -135,7 +154,7 @@ function App() {
       </div>
 
         <footer className="site-footer">
-          <AssetSlot label="vintage divider" />
+          <OrnamentalDivider asset="rose" className="site-footer__divider" />
           <p>Hand-kept on the little web · Yurong&apos;s Archive</p>
           <p className="site-footer__counter">VISITORS: [counter asset slot]</p>
         </footer>
