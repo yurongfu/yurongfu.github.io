@@ -1,0 +1,59 @@
+.arcane-eye-reveal {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--antique-gold);
+  animation: arcane-eye-screen 560ms ease-in-out both;
+}
+
+.arcane-eye-reveal__emblem {
+  width: min(230px, 52vw);
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 rgb(23 19 22 / 65%));
+  animation: arcane-eye-emblem 560ms ease-in-out both;
+}
+
+@keyframes arcane-eye-screen {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  25%,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes arcane-eye-emblem {
+  0% {
+    opacity: 0;
+    transform: scale(0.74);
+  }
+
+  28% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  72% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.13);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcane-eye-reveal,
+  .arcane-eye-reveal__emblem {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

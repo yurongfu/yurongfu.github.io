@@ -1,5 +1,6 @@
 import { Hero } from './components/Hero'
 import { Navigation } from './components/Navigation'
+import { PetalCursorTrail } from './components/PetalCursorTrail'
 import './App.css'
 
 function AssetSlot({ label }: { label: string }) {
@@ -12,8 +13,9 @@ function AssetSlot({ label }: { label: string }) {
 
 function App() {
   return (
-    <div className="site-shell" id="home">
-      <Navigation />
+    <>
+      <div className="site-shell" id="home">
+        <Navigation />
 
       <div className="site-layout">
         <aside className="sidebar" aria-label="Site sidebar">
@@ -132,12 +134,14 @@ function App() {
         </aside>
       </div>
 
-      <footer className="site-footer">
-        <AssetSlot label="vintage divider" />
-        <p>Hand-kept on the little web · Yurong&apos;s Archive</p>
-        <p className="site-footer__counter">VISITORS: [counter asset slot]</p>
-      </footer>
-    </div>
+        <footer className="site-footer">
+          <AssetSlot label="vintage divider" />
+          <p>Hand-kept on the little web · Yurong&apos;s Archive</p>
+          <p className="site-footer__counter">VISITORS: [counter asset slot]</p>
+        </footer>
+      </div>
+      <PetalCursorTrail />
+    </>
   )
 }
 
