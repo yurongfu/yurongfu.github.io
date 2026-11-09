@@ -1,121 +1,143 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { Hero } from './components/Hero'
+import { Navigation } from './components/Navigation'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+function AssetSlot({ label }: { label: string }) {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+    <span className="asset-slot">
+      <span aria-hidden="true">✧</span> {label}
+    </span>
+  )
+}
+
+function App() {
+  return (
+    <div className="site-shell" id="home">
+      <Navigation />
+
+      <div className="site-layout">
+        <aside className="sidebar" aria-label="Site sidebar">
+          <div className="sidebar__seal" aria-hidden="true">
+            Y
+          </div>
+          <p className="sidebar__label">The little index</p>
+          <nav className="sidebar-nav" aria-label="Main navigation">
+            <a className="sidebar-nav__link sidebar-nav__link--current" href="#home">
+              <span>01</span> Home
+            </a>
+            <a className="sidebar-nav__link" href="#welcome">
+              <span>02</span> About
+            </a>
+            <a className="sidebar-nav__link sidebar-nav__link--arcana" href="#projects">
+              <span>✦</span> Projects / Arcana
+            </a>
+            <a className="sidebar-nav__link" href="#updates">
+              <span>03</span> Diary
+            </a>
+            <a className="sidebar-nav__link" href="#news">
+              <span>04</span> Fragments
+            </a>
+          </nav>
+
+          <div className="sidebar__divider" aria-hidden="true">
+            <span>❧</span>
+          </div>
+
+          <p className="sidebar__label">Web decorations</p>
+          <AssetSlot label="animated bat GIF" />
+          <AssetSlot label="88 × 31 site button" />
+          <AssetSlot label="vintage star graphic" />
+
+          <p className="sidebar__small-note">
+            A personal corner
+            <br />
+            of the old web.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </aside>
 
-      <div className="ticks"></div>
+        <main className="page-content">
+          <Hero />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <section className="news-note" id="news" aria-labelledby="news-title">
+            <div className="news-note__stamp" aria-hidden="true">
+              NEWS
+              <br />
+              FROM
+              <br />
+              THE WEB
+            </div>
+            <div>
+              <p className="eyebrow">A note from the keeper</p>
+              <h2 id="news-title">Site news</h2>
+              <p>
+                <span className="placeholder-copy">[Placeholder: add a site update here.]</span>
+              </p>
+            </div>
+            <AssetSlot label="ornate divider artwork" />
+          </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+          <a className="arcana-link" href="#projects" id="projects">
+            <span className="arcana-link__index">✦ A door to the collection ✦</span>
+            <span className="arcana-link__title">Enter Projects / Arcana</span>
+            <span className="arcana-link__arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        </main>
+
+        <aside className="right-rail" aria-label="Personal notes">
+          <section className="update-panel" id="updates" aria-labelledby="updates-title">
+            <p className="panel-kicker">Fresh ink · 01</p>
+            <h2 id="updates-title">Latest updates</h2>
+            <ul className="update-list">
+              <li>
+                <span className="update-list__date">— / — / —</span>
+                <span className="placeholder-copy">[Placeholder update]</span>
+              </li>
+              <li>
+                <span className="update-list__date">— / — / —</span>
+                <span className="placeholder-copy">[Placeholder update]</span>
+              </li>
+              <li>
+                <span className="update-list__date">— / — / —</span>
+                <span className="placeholder-copy">[Placeholder update]</span>
+              </li>
+            </ul>
+          </section>
+
+          <section className="listening-note" aria-labelledby="listening-title">
+            <span className="listening-note__ornament" aria-hidden="true">
+              ♫
+            </span>
+            <p className="panel-kicker">A small soundtrack</p>
+            <h2 id="listening-title">Currently listening</h2>
+            <p className="placeholder-copy">[Placeholder: track / artist]</p>
+            <AssetSlot label="music player badge" />
+          </section>
+
+          <section className="interests-note" aria-labelledby="interests-title">
+            <p className="panel-kicker">On the mind</p>
+            <h2 id="interests-title">Current interests</h2>
+            <p className="placeholder-copy">[Placeholder: add current interests.]</p>
+            <div className="interests-note__scribble" aria-hidden="true">
+              ✧ · · · ✧
+            </div>
+          </section>
+
+          <div className="asset-well">
+            <AssetSlot label="repeating lace / damask tile" />
+            <AssetSlot label="gold filigree border" />
+            <AssetSlot label="twinkling star GIF" />
+          </div>
+        </aside>
+      </div>
+
+      <footer className="site-footer">
+        <AssetSlot label="vintage divider" />
+        <p>Hand-kept on the little web · Yurong&apos;s Archive</p>
+        <p className="site-footer__counter">VISITORS: [counter asset slot]</p>
+      </footer>
+    </div>
   )
 }
 
