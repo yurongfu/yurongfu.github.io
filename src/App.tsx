@@ -1,3 +1,4 @@
+import { ArcanaPage } from './ArcanaPage'
 import { Hero } from './components/Hero'
 import { Navigation } from './components/Navigation'
 import { DecorativeFrame } from './components/DecorativeFrame'
@@ -14,6 +15,10 @@ function AssetSlot({ label }: { label: string }) {
 }
 
 function App() {
+  if (window.location.pathname === '/arcana') {
+    return <ArcanaPage />
+  }
+
   return (
     <>
       <div className="site-shell" id="home">
@@ -33,7 +38,7 @@ function App() {
             <a className="sidebar-nav__link" href="#welcome">
               <span>02</span> About
             </a>
-            <a className="sidebar-nav__link sidebar-nav__link--arcana" href="#projects">
+            <a className="sidebar-nav__link sidebar-nav__link--arcana" href="/arcana">
               <span>✦</span> Projects / Arcana
             </a>
             <a className="sidebar-nav__link" href="#updates">
@@ -87,7 +92,7 @@ function App() {
             <OrnamentalDivider asset="moon-roses" className="news-note__ornament" />
           </section>
 
-          <a className="arcana-link" href="#projects" id="projects">
+          <a className="arcana-link" href="/arcana" id="projects">
             <DecorativeFrame className="arcana-link__frame" />
             <span className="arcana-link__index">✦ A door to the collection ✦</span>
             <OrnamentalDivider asset="sword" className="arcana-link__sword" />

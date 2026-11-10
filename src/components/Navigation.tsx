@@ -5,7 +5,7 @@ export function Navigation() {
   return (
     <header className="masthead">
       <DecorativeFrame className="masthead__frame" />
-      <a className="masthead__sigil" href="#home" aria-label="Yurong's Archive home">
+      <a className="masthead__sigil" href="/" aria-label="Yurong's Archive home">
         Y
       </a>
       <div className="masthead__title">

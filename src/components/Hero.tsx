@@ -30,7 +30,7 @@ export function Hero() {
             thoughts, creative work, and things I want to keep close.
           </p>
           <p className="welcome__signature">Please stay a little while.</p>
-          <a className="welcome__arcana" href="#projects">
+          <a className="welcome__arcana" href="/arcana">
             Find your way to Projects / Arcana <span aria-hidden="true">→</span>
           </a>
         </div>

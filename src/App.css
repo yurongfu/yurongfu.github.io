@@ -13,6 +13,13 @@
   box-shadow: inset 0 0 90px rgb(23 19 22 / 48%);
 }
 
+.ornamental-divider {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
 .masthead {
   position: relative;
   min-height: 102px;
