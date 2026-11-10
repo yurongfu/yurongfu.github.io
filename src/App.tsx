@@ -6,14 +6,6 @@ import { OrnamentalDivider } from './components/OrnamentalDivider'
 import { PetalCursorTrail } from './components/PetalCursorTrail'
 import './App.css'
 
-function AssetSlot({ label }: { label: string }) {
-  return (
-    <span className="asset-slot">
-      <span aria-hidden="true">✧</span> {label}
-    </span>
-  )
-}
-
 function App() {
   if (window.location.pathname === '/arcana') {
     return <ArcanaPage />
@@ -61,7 +53,6 @@ function App() {
               alt=""
             />
           </div>
-          <AssetSlot label="vintage star graphic" />
 
           <p className="sidebar__small-note">
             A personal corner
@@ -80,13 +71,19 @@ function App() {
               <br />
               FROM
               <br />
-              THE WEB
+              THE ARCHIVE
             </div>
             <div>
               <p className="eyebrow">A note from the keeper</p>
-              <h2 id="news-title">Site news</h2>
-              <p>
-                <span className="placeholder-copy">[Placeholder: add a site update here.]</span>
+              <h2 id="news-title">Notes from the Keeper</h2>
+              <p className="news-note__body">
+                Welcome to the first edition of Yurong&apos;s Archive! This
+                little website is a growing collection of projects, stories,
+                experiments, and things I love.
+              </p>
+              <p className="news-note__body">
+                There are still many pages to fill, so please come back and
+                visit again. ♡
               </p>
             </div>
             <OrnamentalDivider asset="moon-roses" className="news-note__ornament" />
@@ -107,19 +104,14 @@ function App() {
           <section className="update-panel" id="updates" aria-labelledby="updates-title">
             <DecorativeFrame className="update-panel__frame" />
             <p className="panel-kicker">Fresh ink · 01</p>
-            <h2 id="updates-title">Latest updates</h2>
+            <h2 id="updates-title">Latest Updates</h2>
+            <p className="update-list__date">November 9, 2026</p>
             <ul className="update-list">
               <li>
-                <span className="update-list__date">— / — / —</span>
-                <span className="placeholder-copy">[Placeholder update]</span>
+                My little archive is finally online!
               </li>
               <li>
-                <span className="update-list__date">— / — / —</span>
-                <span className="placeholder-copy">[Placeholder update]</span>
-              </li>
-              <li>
-                <span className="update-list__date">— / — / —</span>
-                <span className="placeholder-copy">[Placeholder update]</span>
+                The Arcana collection is taking shape...
               </li>
             </ul>
           </section>
@@ -130,16 +122,34 @@ function App() {
               ♫
             </span>
             <p className="panel-kicker">A small soundtrack</p>
-            <h2 id="listening-title">Currently listening</h2>
-            <p className="placeholder-copy">[Placeholder: track / artist]</p>
-            <AssetSlot label="music player badge" />
+            <h2 id="listening-title">On Repeat ♫</h2>
+            <ul className="listening-note__artists">
+              <li>ATARASHII GAKKO!</li>
+              <li>Akina Nakamori</li>
+              <li>K-pop</li>
+            </ul>
+            <p className="listening-note__caption">
+              Somewhere between Showa nostalgia and modern chaos.
+            </p>
+            <p className="listening-note__disclaimer">
+              These are my music preferences, not real-time listening activity.
+            </p>
           </section>
 
           <section className="interests-note" aria-labelledby="interests-title">
             <DecorativeFrame className="interests-note__frame" />
             <p className="panel-kicker">On the mind</p>
-            <h2 id="interests-title">Current interests</h2>
-            <p className="placeholder-copy">[Placeholder: add current interests.]</p>
+            <h2 id="interests-title">Current Obsessions ✧</h2>
+            <p className="interests-note__featured">
+              Code Geass: Lelouch of the Rebellion
+            </p>
+            <p className="interests-note__caption">
+              Currently watching with my boyfriend ♡
+            </p>
+            <p className="interests-note__also">
+              Also into: vintage shoujo manga, gothic fantasy, and making
+              little things on the internet.
+            </p>
             <img
               className="homepage-gif interests-note__roses"
               src="/assets/roses.gif"
@@ -150,18 +160,12 @@ function App() {
             </div>
           </section>
 
-          <div className="asset-well">
-            <AssetSlot label="repeating lace / damask tile" />
-            <AssetSlot label="gold filigree border" />
-            <AssetSlot label="twinkling star GIF" />
-          </div>
         </aside>
       </div>
 
         <footer className="site-footer">
           <OrnamentalDivider asset="rose" className="site-footer__divider" />
           <p>Hand-kept on the little web · Yurong&apos;s Archive</p>
-          <p className="site-footer__counter">VISITORS: [counter asset slot]</p>
         </footer>
       </div>
       <PetalCursorTrail />

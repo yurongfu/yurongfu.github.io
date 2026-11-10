@@ -18,18 +18,22 @@ export function Hero() {
           </span>
         </div>
         <div className="welcome__copy">
-          <p className="welcome__overline">You have wandered into</p>
           <h1 id="welcome-title">
-            Yurong&apos;s
+            Dear
             <br />
-            <span>Archive</span>
+            <span>visitor,</span>
           </h1>
           <OrnamentalDivider asset="rose" className="welcome__rule" />
           <p className="welcome__message">
-            Welcome to my little corner of the web — a home for collected
-            thoughts, creative work, and things I want to keep close.
+            Welcome to my little corner of the internet! I&apos;m Yurong, a
+            Computer Science student at UVA who loves building things, making
+            music, and getting lost in stories.
           </p>
-          <p className="welcome__signature">Please stay a little while.</p>
+          <p className="welcome__message">
+            Somewhere between code, theatre, philosophy, and a little bit of
+            magic, this archive came to life. ♡
+          </p>
+          <p className="welcome__signature">Thank you for wandering in...</p>
           <a className="welcome__arcana" href="/arcana">
             Find your way to Projects / Arcana <span aria-hidden="true">→</span>
           </a>
@@ -39,9 +43,6 @@ export function Hero() {
           <br />
           dreams &amp; other things
         </p>
-        <div className="welcome__lace-slot">
-          [portrait lace-edge asset slot]
-        </div>
       </div>
     </section>
   )

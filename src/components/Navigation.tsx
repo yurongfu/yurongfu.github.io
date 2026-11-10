@@ -1,6 +1,8 @@
 import { DecorativeFrame } from './DecorativeFrame'
 import { OrnamentalDivider } from './OrnamentalDivider'
 
+const lastUpdated = 'November 9, 2026'
+
 export function Navigation() {
   return (
     <header className="masthead">
@@ -23,7 +25,7 @@ export function Navigation() {
         </div>
       </div>
       <div className="masthead__banner-slot">
-        <span className="masthead__updated">Last tended: [date placeholder]</span>
+        <span className="masthead__updated">Last updated: {lastUpdated}</span>
       </div>
       <span className="masthead__moon" aria-hidden="true">
         ☾
