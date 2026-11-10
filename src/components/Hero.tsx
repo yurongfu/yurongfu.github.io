@@ -10,8 +10,8 @@ export function Hero() {
         <div className="welcome__portrait-wrap">
           <img
             className="welcome__portrait"
-            src="/illustrations/character.png"
-            alt="Yurong in a richly detailed gothic dress, adorned with roses, lace, and crescent-moon jewelry."
+            src="/illustrations/commissioned-portrait.png"
+            alt="Manga-style portrait of Yurong with purple roses, pearl chains, and a black ribbon, surrounded by an ornate black-and-white illustrated frame."
           />
           <span className="welcome__portrait-caption">
             keeper of this little archive

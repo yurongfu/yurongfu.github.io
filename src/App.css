@@ -334,7 +334,7 @@
 .welcome__paper {
   position: relative;
   min-height: 358px;
-  padding: 27px 19px 24px 36%;
+  padding: 27px 19px 24px 42%;
   color: var(--dark-plum);
   background-color: var(--parchment);
   background-image:
@@ -388,29 +388,29 @@
 .welcome__portrait-wrap {
   position: absolute;
   z-index: 3;
-  bottom: -23px;
+  top: 50%;
   left: -22px;
   width: 43%;
-  height: 116%;
+  aspect-ratio: 1;
   pointer-events: none;
+  transform: translateY(-50%) rotate(-0.5deg);
 }
 
 .welcome__portrait {
-  position: absolute;
-  bottom: 0;
-  left: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom left;
+  height: auto;
+  border: 3px double var(--antique-gold);
+  background: var(--dark-plum);
+  box-shadow: 2px 4px 8px rgb(23 19 22 / 32%);
   filter: drop-shadow(2px 3px 1px rgb(23 19 22 / 30%));
 }
 
 .welcome__portrait-caption {
   position: absolute;
   z-index: 4;
-  bottom: 18px;
-  left: 6%;
+  bottom: -22px;
+  left: 9%;
   padding: 3px 7px;
   color: var(--parchment);
   background: var(--dark-plum);
@@ -937,15 +937,17 @@
 
   .welcome__portrait-wrap {
     top: 25px;
-    bottom: auto;
-    left: -13px;
-    width: min(72%, 270px);
-    height: 355px;
+    left: 50%;
+    width: min(82%, 300px);
+    transform: translateX(-50%) rotate(-0.5deg);
   }
 
   .welcome__portrait-caption {
-    bottom: 17px;
+    bottom: -23px;
+    left: 50%;
     font-size: 10px;
+    white-space: nowrap;
+    transform: translateX(-50%) rotate(-2deg);
   }
 
   .welcome__copy {
@@ -980,6 +982,18 @@
 
   .welcome__signature {
     margin: 6px 0 8px;
+  }
+
+  .welcome {
+    min-height: 730px;
+  }
+
+  .welcome__paper {
+    min-height: 708px;
+  }
+
+  .welcome__copy {
+    bottom: 26px;
   }
 
   .welcome__arcana {
