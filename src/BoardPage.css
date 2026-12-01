@@ -34,7 +34,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 70% at 55% 55%, transparent 45%, rgb(28 10 15 / 72%) 100%),
+    radial-gradient(ellipse 75% 65% at 58% 58%, transparent 35%, rgb(20 8 11 / 85%) 100%),
     linear-gradient(90deg, rgb(28 10 15 / 80%) 0%, rgb(28 10 15 / 38%) 30%, transparent 52%);
 }
 

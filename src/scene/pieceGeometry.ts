@@ -11,7 +11,7 @@ type Profile = [number, number][]
 
 const SEGMENTS = 64
 
-function lathe(profile: Profile) {
+export function lathe(profile: Profile) {
   const geometry = new THREE.LatheGeometry(
     profile.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)),
     SEGMENTS,

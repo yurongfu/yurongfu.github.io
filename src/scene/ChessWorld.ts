@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { BoardEntry } from '../data/board'
-import { buildPiece } from './pieceGeometry'
+import { buildPiece, lathe } from './pieceGeometry'
 
 /*
  * The whole homepage: a checked room, a lacquered chess set and a warm
@@ -30,8 +30,8 @@ const PALETTE = {
   lilac: 0xd7c5dd,
   green: 0x365a54,
   gold: 0xb69a60,
-  /* the dusk mist of the intro's castle painting */
-  dusk: 0x3a2a40,
+  /* the dark of the room, a near-black wine */
+  dusk: 0x14080b,
 }
 
 const PIECE_SCALE = 1.18
@@ -142,8 +142,7 @@ export class ChessWorld {
   private canvas: HTMLCanvasElement
   private callbacks: Callbacks
   private avatar: THREE.Mesh | null = null
-  private petals: THREE.InstancedMesh | null = null
-  private petalSeeds: { x: number; y: number; z: number; speed: number; spin: number }[] = []
+  private flames: { light: THREE.PointLight; flame: THREE.Mesh; base: number; seed: number }[] = []
 
   constructor(canvas: HTMLCanvasElement, entries: BoardEntry[], callbacks: Callbacks) {
     this.canvas = canvas
@@ -152,23 +151,23 @@ export class ChessWorld {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 0.9
+    this.renderer.toneMappingExposure = 0.85
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
 
     const pmrem = new THREE.PMREMGenerator(this.renderer)
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    this.scene.environmentIntensity = 0.42
+    this.scene.environmentIntensity = 0.3
     pmrem.dispose()
 
-    this.scene.background = new THREE.Color(0x1c0a0f)
-    this.scene.fog = new THREE.Fog(0x2a0e14, 17, 36)
+    this.scene.background = new THREE.Color(PALETTE.dusk)
+    this.scene.fog = new THREE.Fog(PALETTE.dusk, 12, 30)
 
     this.buildRoom()
     this.buildLights()
     this.buildPieces(entries)
     this.loadAvatar()
-    this.buildPetals()
+    this.buildCandles()
 
     this.camera.position.copy(this.camPos)
     this.camera.lookAt(this.camTarget)
@@ -185,8 +184,8 @@ export class ChessWorld {
   /* ---------------- scene ---------------- */
 
   private buildRoom() {
-    // the floor of the room: zigzag stripes in ivory and ink
-    const chevron = chevronTexture('#f1e6d0', '#171316')
+    // the floor of the room: zigzag stripes in antique gold and ink
+    const chevron = chevronTexture('#b9a67b', '#171316')
     chevron.repeat.set(5, 5)
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(20, 20),
@@ -227,11 +226,11 @@ export class ChessWorld {
 
     // red velvet drapes on every side
     const velvet = new THREE.MeshPhysicalMaterial({
-      color: 0x7d1f2a,
-      roughness: 0.85,
+      color: 0x5e1820,
+      roughness: 0.9,
       sheen: 1,
-      sheenRoughness: 0.45,
-      sheenColor: new THREE.Color(0xc9606c),
+      sheenRoughness: 0.4,
+      sheenColor: new THREE.Color(0xa83f40),
       side: THREE.DoubleSide,
     })
     const H = 11
@@ -245,55 +244,81 @@ export class ChessWorld {
     left.receiveShadow = right.receiveShadow = true
     this.scene.add(left, right)
 
-    // the far drapes are parted onto the castle from the opening animation
-    const backDrape = drapeGeometry(7.4, H, 8, 0.34)
-    for (const x of [-6.3, 6.3]) {
-      const drape = new THREE.Mesh(backDrape, velvet)
-      drape.position.set(x, H / 2, -9.4)
-      drape.receiveShadow = true
-      this.scene.add(drape)
-    }
-    const valance = new THREE.Mesh(drapeGeometry(20, 1.6, 26, 0.18), velvet)
-    valance.position.set(0, H - 0.8, -9.2)
-    this.scene.add(valance)
-
-    const view = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 7.9),
-      new THREE.MeshBasicMaterial({ color: 0xbdb0c2, fog: false }),
-    )
-    view.position.set(0, 4.6, -10)
-    new THREE.TextureLoader().load('/intro/assets/castle.webp', (texture) => {
-      if (this.disposed) return
-      texture.colorSpace = THREE.SRGBColorSpace
-      const material = view.material as THREE.MeshBasicMaterial
-      material.map = texture
-      material.needsUpdate = true
-    })
-    this.scene.add(view)
+    // the far drapes are drawn shut
+    const back = new THREE.Mesh(drapeGeometry(20, H, 24, 0.32), velvet)
+    back.position.set(0, H / 2, -9.5)
+    back.receiveShadow = true
+    this.scene.add(back)
   }
 
   private buildLights() {
-    this.scene.add(new THREE.HemisphereLight(0xf1d6d0, 0x2a0e14, 0.3))
+    this.scene.add(new THREE.HemisphereLight(0xd7c5dd, 0x14080b, 0.12))
 
-    // warm on-camera flash
-    const key = new THREE.SpotLight(0xffdcae, 85, 30, Math.PI / 5, 0.55, 1.6)
-    key.position.set(2.5, 9, 7)
-    key.target.position.set(0, 0, 0)
+    // one pool of warm light on the board; the room falls away into dark
+    const key = new THREE.SpotLight(0xffd9a8, 75, 30, Math.PI / 7.5, 0.8, 1.6)
+    key.position.set(1.5, 11, 5)
+    key.target.position.set(0, 0, -0.5)
     key.castShadow = true
     key.shadow.mapSize.set(2048, 2048)
     key.shadow.bias = -0.0004
     key.shadow.radius = 6
     this.scene.add(key, key.target)
 
-    // cool petrol rim from behind
-    const rim = new THREE.DirectionalLight(PALETTE.lilac, 1.2)
+    // a faint lilac moonlight from behind, to edge the lacquer
+    const rim = new THREE.DirectionalLight(PALETTE.lilac, 0.7)
     rim.position.set(-6, 6, -8)
     this.scene.add(rim)
+  }
 
-    // a low red bounce off the lacquer
-    const bounce = new THREE.PointLight(PALETTE.red, 3, 8, 2)
-    bounce.position.set(-4, 2.5, -2)
-    this.scene.add(bounce)
+  /** gilt candelabra at the board's corners, the only other light in the room */
+  private buildCandles() {
+    const gilt = new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.9, roughness: 0.28 })
+    const wax = new THREE.MeshStandardMaterial({ color: PALETTE.ivory, roughness: 0.6 })
+    const fire = new THREE.MeshBasicMaterial({ color: 0xffc77a, toneMapped: false })
+    const stem = lathe([
+      [0, 0],
+      [0.34, 0],
+      [0.34, 0.06],
+      [0.18, 0.14],
+      [0.08, 0.3],
+      [0.06, 1.6],
+      [0.12, 1.66],
+      [0.08, 1.74],
+      [0.06, 2.2],
+      [0.2, 2.26],
+      [0.22, 2.32],
+      [0, 2.32],
+    ])
+    const candle = new THREE.CylinderGeometry(0.07, 0.075, 0.5, 20)
+    const flameGeometry = new THREE.ConeGeometry(0.045, 0.16, 12)
+    for (const [x, z] of [
+      [-4.9, -4.9],
+      [4.9, -4.9],
+      [-5.8, 3.2],
+      [5.8, 3.2],
+    ]) {
+      const group = new THREE.Group()
+      const base = new THREE.Mesh(stem, gilt)
+      base.castShadow = true
+      const c = new THREE.Mesh(candle, wax)
+      c.position.y = 2.57
+      const flame = new THREE.Mesh(flameGeometry, fire)
+      flame.position.y = 2.92
+      const light = new THREE.PointLight(0xffb366, 6, 7, 2)
+      light.position.y = 3
+      group.add(base, c, flame, light)
+      group.position.set(x, 0, z)
+      this.scene.add(group)
+      this.flames.push({ light, flame, base: light.intensity, seed: Math.random() * 10 })
+    }
+  }
+
+  private flickerCandles(t: number) {
+    for (const f of this.flames) {
+      const n = Math.sin(t * 9 + f.seed) * 0.5 + Math.sin(t * 23 + f.seed * 2) * 0.3
+      f.light.intensity = f.base * (0.85 + n * 0.12)
+      f.flame.scale.set(1, 1 + n * 0.15, 1)
+    }
   }
 
   private buildPieces(entries: BoardEntry[]) {
@@ -369,7 +394,7 @@ export class ChessWorld {
     this.scene.add(card)
 
     // a soft warm light on the card, like a gallery spot
-    const spot = new THREE.SpotLight(0xffe0bc, 40, 14, Math.PI / 7, 0.6, 1.4)
+    const spot = new THREE.SpotLight(0xffe0bc, 22, 14, Math.PI / 7, 0.7, 1.4)
     spot.position.set(1.5, 7.5, -1)
     spot.target = card
     this.scene.add(spot)
@@ -381,48 +406,6 @@ export class ChessWorld {
       face.map = texture
       face.needsUpdate = true
     })
-  }
-
-  /** rose petals drifting over the board, carried over from the intro */
-  private buildPetals() {
-    const count = 70
-    const geometry = new THREE.CircleGeometry(0.06, 7)
-    geometry.scale(1.6, 0.8, 1)
-    const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.7 })
-    const petals = new THREE.InstancedMesh(geometry, material, count)
-    const colors = [PALETTE.redpurple, PALETTE.red, 0xc9a7b5, PALETTE.ivory]
-    const color = new THREE.Color()
-    for (let i = 0; i < count; i += 1) {
-      petals.setColorAt(i, color.setHex(colors[i % colors.length]))
-      this.petalSeeds.push({
-        x: (Math.random() - 0.5) * 16,
-        y: Math.random() * 7,
-        z: (Math.random() - 0.5) * 12,
-        speed: 0.18 + Math.random() * 0.25,
-        spin: Math.random() * Math.PI * 2,
-      })
-    }
-    petals.frustumCulled = false
-    this.petals = petals
-    this.scene.add(petals)
-  }
-
-  private updatePetals(t: number, dt: number) {
-    if (!this.petals) return
-    const m = new THREE.Matrix4()
-    const q = new THREE.Quaternion()
-    const e = new THREE.Euler()
-    const one = new THREE.Vector3(1, 1, 1)
-    const p = new THREE.Vector3()
-    this.petalSeeds.forEach((seed, i) => {
-      seed.y -= seed.speed * dt
-      if (seed.y < 0.05) seed.y = 7
-      p.set(seed.x + Math.sin(t * 0.6 + seed.spin) * 0.6, seed.y, seed.z + Math.cos(t * 0.4 + seed.spin) * 0.4)
-      e.set(t * 0.9 + seed.spin, t * 0.7 + seed.spin * 2, seed.spin)
-      m.compose(p, q.setFromEuler(e), one)
-      this.petals!.setMatrixAt(i, m)
-    })
-    this.petals.instanceMatrix.needsUpdate = true
   }
 
   /* ---------------- interaction ---------------- */
@@ -556,8 +539,7 @@ export class ChessWorld {
     )
     this.camera.lookAt(this.camTarget)
 
-    if (!this.reducedMotion) this.updatePetals(t, dt)
-    else if (t === dt) this.updatePetals(0, 0)
+    if (!this.reducedMotion) this.flickerCandles(t)
     if (this.avatar && !this.reducedMotion) {
       this.avatar.position.y = this.avatar.userData.base + Math.sin(t * 0.8) * 0.06
     }
