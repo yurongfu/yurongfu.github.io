@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Yurong's Archive — Where Reality Unravels</title>
+<link rel="preload" as="image" href="/intro/assets/reality.webp" />
+<link rel="preload" as="image" href="/intro/assets/fantasy.webp" />
+<style>
+  :root{font-family:Georgia,'Times New Roman',serif;color:#eedbda;background:#160f1d;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 40%,#452940 0%,#25182d 44%,#100c17 100%)}
+  .page{min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:13px;padding:19px 16px 24px}
+  .top{width:min(100%,960px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .eyebrow{font-size:11px;letter-spacing:.23em;text-transform:uppercase;color:#d6bc99}
+  .kicker{font-size:11px;color:#b49aa9;text-align:right}
+  .stage{position:relative;display:block;width:min(100%, 600px, calc(74svh * .75));aspect-ratio:3/4;touch-action:none;cursor:none;overflow:hidden;background:#312136;border:1px solid #a88d74;box-shadow:0 0 0 5px rgba(26,15,29,.8),0 0 0 6px rgba(200,160,121,.45),0 15px 65px #08060a9e}
+  #painting{width:100%;height:100%;display:block}
+  .cursor{position:absolute;width:var(--cursor-size,112px);height:var(--cursor-size,112px);top:0;left:0;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .18s;border:1px solid rgba(255,214,169,.35);box-shadow:0 0 14px rgba(199,133,163,.22),inset 0 0 24px rgba(186,108,172,.08);mix-blend-mode:screen}
+  .stage:hover .cursor,.stage:focus-within .cursor{opacity:1}
+  .stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 28px 3px rgba(18,9,21,.3)}
+  .controls{width:min(100%,600px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+  button{font:inherit;color:#ead9ce;background:#352439;border:1px solid #a68980;cursor:pointer;padding:9px 15px;min-height:40px;border-radius:2px}
+  button:hover{background:#57354b}button:focus-visible,input:focus-visible{outline:2px solid #e7bd83;outline-offset:3px}
+  .controls label{font-size:12px;color:#dbc7c5;display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+  input{accent-color:#c4a27b;width:95px}
+  .hint{color:#ccb3bc;font-size:12px;letter-spacing:.035em;text-align:center;line-height:1.5;max-width:700px}
+  .hint strong{color:#f1d9cc;font-weight:normal}
+  .foot{color:#8d7b8a;font-size:11px;text-align:center}
+  .welcome{pointer-events:none;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:clamp(27px,5vw,51px);letter-spacing:.16em;opacity:0;text-shadow:0 3px 22px #210e29;transition:opacity .6s;white-space:nowrap}
+  .stage.all .welcome{opacity:0}
+  @media(max-width:600px){.page{padding:15px 10px 22px}.stage{width:min(94vw,calc(70svh * .75))}.kicker{display:none}.controls{gap:6px}.controls label{margin-left:0}.hint{max-width:90vw}}
+  @media(prefers-reduced-motion:reduce){.welcome,.cursor{transition:none}}
+
+
+  /* Original interactive reveal is intentionally unchanged. */
+  .portal-stage{position:fixed;inset:0;z-index:1000;display:none;overflow:hidden;background:#f1e6d0;isolation:isolate}
+  .portal-stage.on{display:block}
+  #dream-canvas{display:block;width:100%;height:100%;touch-action:none}
+  .transition-skip{position:fixed;top:18px;right:18px;z-index:1005;color:#f3e6d7;background:#32203cef;border:1px solid #bda178;box-shadow:0 3px 20px #1118}
+  .final-stage{position:fixed;z-index:1003;inset:0;display:none;background:#f1e6d0;color:#f8edd7;opacity:0;transition:opacity .78s ease;overflow:hidden}
+  .final-stage.on{display:block;opacity:1}
+  .final-illustration{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center}
+  .final-controls{position:absolute;z-index:3;bottom:21px;right:22px;opacity:0;transition:opacity .65s ease}
+  .final-stage.ready .final-controls{opacity:1}
+  .final-controls button{font-family:Georgia,serif;background:#211927bd;border:1px solid #dac5a0aa;color:#f2e9dd;backdrop-filter:blur(6px)}
+  .final-controls button:hover{background:#51304edc}
+  .final-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  #enter-archive{background:#4a2a43e0;border-color:#e7c98f}
+  #stage.all{filter:brightness(.98)}
+  @media(prefers-reduced-motion:reduce){.final-stage,.final-controls{transition:none!important}}
+
+  /* Full-screen main view: the photograph is the interface */
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9d6dc}
+  .page{position:fixed;inset:0;min-height:0;padding:0;display:block}
+  .stage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;box-shadow:none;background:transparent}
+  .stage::after{display:none}
+  .stage:focus-visible{outline:2px solid #f6e7c8;outline-offset:-4px}
+  #painting{position:absolute;max-width:none}
+  .controls{position:fixed;z-index:5;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:94vw;flex-wrap:nowrap;gap:8px;padding:0}
+  .controls button{white-space:nowrap;font-size:13px;border-radius:999px;color:#3d2c35;background:#fbf6ecd9;border:1px solid #b69a60;backdrop-filter:blur(8px)}
+  .controls button:hover{background:#fffaf1}
+  .controls label{margin:0;padding:0 14px;min-height:40px;white-space:nowrap;font-size:12px;color:#3d2c35;border-radius:999px;background:#fbf6ecd9;border:1px solid #b69a60;backdrop-filter:blur(8px)}
+  .transition-skip,.final-controls button{border-radius:999px}
+  @media(max-width:600px){.stage{width:100%}.controls label{font-size:0;padding:0 10px}.controls input{width:70px}.controls button{padding:9px 12px;font-size:12px}}
+  .rabbit-hotspot{position:fixed;z-index:6;transform:translate(-50%,-50%);padding:0;min-height:0;border:0;border-radius:50%;background:transparent;pointer-events:none}
+  .rabbit-hotspot:hover{background:transparent}
+  .rabbit-hotspot.found{pointer-events:auto;cursor:pointer}
+  #skip-main{z-index:7;opacity:.75;font-size:13px}
+  #skip-main:hover,#skip-main:focus-visible{opacity:1}
+  .stage.blooming{cursor:default}.stage.blooming .cursor{opacity:0}
+  @media (max-aspect-ratio:1/1){.final-illustration{object-position:78% center}}
+</style>
+</head>
+<body>
+<div class="page">
+ <main class="stage" id="stage" aria-label="在现实照片上移动鼠标，逐渐揭开每个位置对应的魔法版本" tabindex="0">
+   <canvas id="painting" width="1086" height="1448">现实 Rotunda 和异世界场景</canvas>
+   <div class="cursor" id="cursor" aria-hidden="true"></div>
+ </main>
+ <button type="button" id="rabbit" class="rabbit-hotspot" tabindex="-1" aria-label="跟随白兔"></button>
+ <button type="button" id="skip-main" class="transition-skip">Skip Intro</button>
+</div>
+<div class="portal-stage" id="portal" role="dialog" aria-modal="true" aria-label="Animated rabbit-hole transition" aria-hidden="true">
+ <canvas id="dream-canvas" aria-label="A white rabbit leaps from the painted lawn into a pastel rabbit hole of turning painted rings, which opens onto a moonlit castle"></canvas>
+ <button id="skip-intro" class="transition-skip" type="button">Skip Intro</button>
+</div>
+<div class="final-stage" id="final-stage" aria-hidden="true" aria-label="Illustrated moonlit fantasy castle">
+ <img class="final-illustration" src="/intro/assets/castle.webp" alt="Moonlit Gothic fantasy castle among antique arches, purple roses, a white rabbit, and a dragon in a dreamy illustrated world" />
+ <div class="final-controls"><button id="back-reality" type="button">↺ Replay</button><button id="enter-archive" type="button">Enter the Archive →</button></div>
+</div>
+<script>
+const ASSETS={"spr": {"leap": "/intro/assets/sprite-leap.png", "patch": "/intro/assets/sprite-patch.png", "dragon": "/intro/assets/sprite-dragon.png", "armillary": "/intro/assets/sprite-armillary.png", "hourglass": "/intro/assets/sprite-hourglass.png", "cage": "/intro/assets/sprite-cage.png", "watchrabbit": "/intro/assets/sprite-watchrabbit.png", "rose0": "/intro/assets/sprite-rose0.png", "rose1": "/intro/assets/sprite-rose1.png", "rose2": "/intro/assets/sprite-rose2.png", "rose4": "/intro/assets/sprite-rose4.png", "rose5": "/intro/assets/sprite-rose5.png", "leaphd": "/intro/assets/sprite-leaphd.webp", "bow": "/intro/assets/sprite-bow.png"}, "rings": ["/intro/assets/ring-0.jpg", "/intro/assets/ring-1.jpg", "/intro/assets/ring-2.jpg", "/intro/assets/ring-3.jpg", "/intro/assets/ring-4.jpg", "/intro/assets/ring-5.jpg", "/intro/assets/ring-6.jpg", "/intro/assets/ring-7.jpg"], "castle": "/intro/assets/castle.webp"};
+(async function(){
+ const $=(s)=>document.querySelector(s);
+ const stage=$('#stage'), canvas=$('#painting'), ctx=canvas.getContext('2d',{alpha:false}),cursor=$('#cursor');
+ 
+ const portal=$('#portal'), finale=$('#final-stage'), skip=$('#skip-intro');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // The source images are matched to the same viewpoint: the real photo and the adapted storybook counterpart.
+ const img=async url=>{const i=new Image();i.src=url;await i.decode();return i};
+ let real,fantasy;
+ try{[real,fantasy]=await Promise.all([img('/intro/assets/reality.webp'),img('/intro/assets/fantasy.webp')])}catch(e){document.body.textContent='无法加载图片。';return}
+ const W=1086,H=1448,mask=document.createElement('canvas'),layer=document.createElement('canvas');
+ mask.width=W;mask.height=H;layer.width=W;layer.height=H;
+ const mc=mask.getContext('2d'),lc=layer.getContext('2d');
+ let active=false,last=null,position=null,pending=false,full=false,finishing=false;
+ let dreamRAF=0,startStamp=0,finishTimer=0,welcomeTimer=0,clearWelcomeTimer=0;
+ const brushSize=()=>Math.max(72,Math.min(140,Math.min(innerWidth,innerHeight)*.16));
+ const brushRadius=()=>brushSize()*(W/canvas.getBoundingClientRect().width);
+ const FOCUS=.62; // vertical point of the picture kept in view on wide screens
+ function layout(){const vw=stage.clientWidth,vh=stage.clientHeight,k=Math.max(vw/W,vh/H),cw=W*k,ch=H*k;canvas.style.width=cw+'px';canvas.style.height=ch+'px';canvas.style.left=(vw-cw)/2+'px';canvas.style.top=Math.min(0,Math.max(vh-ch,vh/2-FOCUS*ch))+'px'}
+ layout();addEventListener('resize',layout);
+ function coords(e){const b=canvas.getBoundingClientRect();return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}}
+ function cursorAt(e){const b=stage.getBoundingClientRect();position=coords(e);cursor.style.left=(e.clientX-b.left)+'px';cursor.style.top=(e.clientY-b.top)+'px';cursor.style.setProperty('--cursor-size',brushSize()*2+'px')}
+ function dab(x,y,strength=.13){const r=brushRadius(),g=mc.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,255,${strength})`);g.addColorStop(.35,`rgba(255,255,255,${strength*.9})`);g.addColorStop(.65,`rgba(255,255,255,${strength*.42})`);g.addColorStop(1,'rgba(255,255,255,0)');mc.fillStyle=g;mc.beginPath();mc.arc(x,y,r,0,Math.PI*2);mc.fill();pending=true}
+ function stroke(from,to){if(!from){dab(to.x,to.y,.22);return}const d=Math.hypot(to.x-from.x,to.y-from.y),n=Math.max(1,Math.ceil(d/Math.max(6,brushRadius()*.2)));for(let j=1;j<=n;j++){const t=j/n;dab(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t,.19)}}
+ function render(){ctx.drawImage(real,0,0,W,H);lc.clearRect(0,0,W,H);lc.drawImage(mask,0,0);lc.globalCompositeOperation='source-in';lc.drawImage(fantasy,0,0,W,H);lc.globalCompositeOperation='source-over';ctx.drawImage(layer,0,0);pending=false}
+ function handle(e){cursorAt(e);stroke(last,position);last=position}
+ stage.addEventListener('pointerenter',e=>{if(full||finishing)return;active=true;last=null;handle(e)});
+ stage.addEventListener('pointermove',e=>{if(full||finishing)return;active=true;handle(e)});
+ stage.addEventListener('pointerdown',e=>{if(full||finishing)return;active=true;last=null;handle(e);try{stage.setPointerCapture(e.pointerId)}catch{}});
+ stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){active=false;position=null;last=null}});
+ stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){active=false;position=null;last=null}});
+ stage.addEventListener('pointercancel',()=>{active=false;position=null;last=null});
+ stage.addEventListener('keydown',e=>{if(full||finishing)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key)){e.preventDefault();const p=position||{x:W/2,y:H*FOCUS};let dx=0,dy=0;if(e.key==='ArrowLeft')dx=-45;if(e.key==='ArrowRight')dx=45;if(e.key==='ArrowUp')dy=-45;if(e.key==='ArrowDown')dy=45;const c=canvas.getBoundingClientRect(),k=W/c.width;position={x:Math.max(-c.left*k,Math.min((innerWidth-c.left)*k,p.x+dx)),y:Math.max(-c.top*k,Math.min((innerHeight-c.top)*k,p.y+dy))};dab(position.x,position.y,.55)}});
+ // ---- Rabbit-hole transition, painted entirely from Yurong's images ----
+ const dream=$('#dream-canvas'),dctx=dream.getContext('2d',{alpha:false});let dw=0,dh=0;
+ const DURATION=9000;
+ const SPR={};let patch,castle,glc,gl,uni,art=null;
+ const prepare=()=>art||(art=(async()=>{
+  await Promise.all(Object.entries(ASSETS.spr).map(async([k,u])=>{SPR[k]=await img(u)}));
+  patch=SPR.patch;castle=await img(ASSETS.castle);
+  RIG.init({leap:SPR.leap,hd:SPR.leaphd,sit:SPR.watchrabbit,bow:SPR.bow});
+  const rings=await Promise.all(ASSETS.rings.map(img));
+  glc=document.createElement('canvas');gl=glc.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true});
+  if(!gl)throw new Error('WebGL unavailable');
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  const pick=ASSETS.rings.map((_,i)=>`if(k<${i}.5) return texture2D(t${i},uv).rgb;`).join('\n');
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`
+precision highp float;
+uniform vec2 res; uniform float flow, time, squeeze;
+${ASSETS.rings.map((_,i)=>`uniform sampler2D t${i};`).join('')}
+const float TAU=6.2831853;
+vec3 ringTex(float k, vec2 uv){ ${pick} return vec3(1.); }
+void main(){
+  vec2 p=vec2(gl_FragCoord.x-res.x*.5, res.y*.5-gl_FragCoord.y)/min(res.x,res.y);
+  float r0=length(p);
+  float far=smoothstep(.45,.04,r0);
+  p-=far*vec2(sin(time*1.5)*.045, cos(time*1.15)*.03);
+  float r=length(p)/squeeze, a=atan(p.y,p.x);
+  float petal=abs(sin((a+time*.16)*6.));
+  float l=log(max(r,.002))/.30 - flow - petal*.20;
+  float id=floor(l), v=fract(l);
+  float k=mod(id*1., ${ASSETS.rings.length}.);
+  float dir=mod(id,2.)<.5?1.:-1.;
+  float reps=5.;
+  float u=a/TAU*reps + dir*time*(.045+.012*k) + id*.137;
+  float ty=1.-v;
+  vec3 col=ringTex(k, vec2(fract(u), clamp(ty*.94+.03,0.,1.)));
+  vec3 gold=vec3(.68,.54,.34), ivory=vec3(.88,.81,.74), plum=vec3(.34,.17,.25);
+  // narrow warped checkerboard on every other hoop
+  if(mod(id,2.)<.5 && v<.13){
+    float c=mod(floor(a/TAU*56.+dir*time*1.1+v*5.)+floor(v/.065),2.);
+    col=mix(ivory,plum,c*.9)*mix(vec3(1.),col*1.35,.28);
+  }
+  // engraved gilt edges and a soft rose shadow for depth
+  col*=mix(vec3(1.), vec3(.58,.44,.54), smoothstep(.70,1.,v)*.8);
+  float edge=min(v,1.-v);
+  col=mix(col,gold,1.-smoothstep(.018,.030,edge));
+  col=mix(col,ivory,1.-smoothstep(.004,.010,abs(edge-.040)));
+  float bead=length(vec2((fract(a/TAU*96.+dir*time)-.5)*r*TAU/96., (v-.955)*r*.30));
+  col=mix(col,ivory,1.-smoothstep(r*.0075,r*.0105,bead));
+  // riso screen
+  vec2 q=mat2(.866,-.5,.5,.866)*gl_FragCoord.xy/(min(res.x,res.y)/190.);
+  float dotv=smoothstep(.36,.22,length(fract(q)-.5));
+  col=mix(col,col*vec3(.88,.80,.86),dotv*.22);
+  // violet night mist gathering in the depth, as around the castle
+  col=mix(col,vec3(.60,.51,.62),smoothstep(.40,.07,r0)*.55);
+  // pearl light at the heart of the hole
+  float glow=exp(-pow(r0/(.13+.9*(1.-squeeze)),2.));
+  col=mix(col,vec3(.95,.90,.86),clamp(glow*1.02,0.,1.));
+  gl_FragColor=vec4(col,1.);
+}`));
+  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  rings.forEach((im,i)=>{
+   const c=document.createElement('canvas');c.width=1024;c.height=256;c.getContext('2d').drawImage(im,0,0,c.width,256);
+   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.uniform1i(gl.getUniformLocation(prog,'t'+i),i);
+  });
+  uni={};for(const n of ['res','flow','time','squeeze'])uni[n]=gl.getUniformLocation(prog,n);
+ })());
+
+ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+ const seg=(t,a,b)=>clamp((t-a)/(b-a));
+ const smooth=u=>u*u*(3-2*u);
+ const rand=n=>{const x=Math.sin(n*127.1+18.91)*43758.5453;return x-Math.floor(x)};
+ function resizeDream(){const dpr=Math.min(window.devicePixelRatio||1,1.5);dw=Math.round(innerWidth*dpr);dh=Math.round(innerHeight*dpr);dream.width=dw;dream.height=dh;if(glc){glc.width=dw;glc.height=dh}}
+ // petal-shaped aperture, used for the hole and for the castle reveal
+ function bloom(cx,cy,R,rot){dctx.beginPath();for(let k=0;k<=240;k++){const a=k/240*Math.PI*2,rr=R*(1+.09*Math.abs(Math.sin(a*4)));dctx.lineTo(cx+Math.cos(a+rot)*rr,cy+Math.sin(a+rot)*rr)}dctx.closePath()}
+ function gilt(w){dctx.strokeStyle='#b69a60';dctx.lineWidth=w;dctx.stroke();dctx.strokeStyle='#fbf3e4';dctx.lineWidth=w*.35;dctx.stroke()}
+ function sprite(s,x,y,w,rot=0,alpha=1,flip=false){const h=w*s.height/s.width;dctx.save();dctx.globalAlpha=alpha;dctx.translate(x,y);dctx.rotate(rot);if(flip)dctx.scale(-1,1);dctx.drawImage(s,-w/2,-h/2,w,h);dctx.restore()}
+
+ // ---- The White Rabbit: painted cut-outs rigged as soft skeletons ----
+ const RIG=(()=>{
+  const D=Math.PI/180,sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+  const seg2=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return{d:Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy),t}};
+  const rot=(q,p,a)=>{if(!a)return;const c=Math.cos(a),s=Math.sin(a),x=q[0]-p[0],y=q[1]-p[1];q[0]=p[0]+x*c-y*s;q[1]=p[1]+x*s+y*c};
+  // paired limbs: [root, joint, end] for each side; a vertex follows whichever side it is closer to
+  function pair(A,B,r,soft){const one=(x,y,c)=>{const u=seg2(x,y,c[0],c[1]),l=seg2(x,y,c[1],c[2]);return{d:Math.min(u.d,l.d),u,l}};
+   return (x,y)=>{const a=one(x,y,A),b=one(x,y,B);return [[a,b],[b,a]].map(([s,o])=>{const own=sm((o.d-s.d)/12+.5);const wl=sm(1-(s.l.d-r)/soft)*sm(s.l.t*3.2+(s.u.d>s.l.d?.15:0))*own;const wu=Math.max(wl,sm(1-(s.u.d-r)/soft)*sm(s.u.t*1.7)*own);return [wu,wl]})}}
+  const hind=pair([[94,196],[43,220],[8,259]],[[100,214],[56,250],[29,297]],16,16);
+  const front=pair([[266,188],[318,195],[359,204]],[[260,201],[312,214],[343,229]],14,14);
+  const ears=pair([[290,90],[265,48],[240,8]],[[297,87],[294,46],[287,4]],17,13);
+  const leap={w:364,h:308,
+   weights(x,y){const head=Math.max(sm((58-Math.hypot(x-312,y-100))/26),x>225&&y<96?sm((106-y)/18):0);
+    return{h:hind(x,y),f:front(x,y),e:y<112&&x>222?ears(x,y):[[0,0],[0,0]],head,tail:sm((94-x)/22)*sm((186-y)/18),ha:sm((205-x)/85),ch:sm((x-160)/85)}},
+   deform(q,w,P){
+    for(let i=0;i<2;i++){const far=i?1:.86,hp=i?[100,214]:[94,196],hk=i?[56,250]:[43,220],fp=i?[260,201]:[266,188],fk=i?[312,214]:[318,195];
+     rot(q,hk,P.hindL*far*D*w.h[i][1]);rot(q,hp,P.hindU*far*D*w.h[i][0]);
+     rot(q,fk,P.frontL*(i?1:.8)*D*w.f[i][1]);rot(q,fp,P.frontU*(i?1:.84)*D*w.f[i][0]);
+     const e=i?P.ear2:P.ear;rot(q,i?[294,46]:[265,48],e*.28*D*w.e[i][1]);rot(q,i?[297,87]:[290,90],e*D*w.e[i][0])}
+    rot(q,[274,138],P.head*D*w.head);rot(q,[84,164],P.tail*D*w.tail);
+    rot(q,[178,176],P.haunch*D*w.ha);rot(q,[178,176],P.chest*D*w.ch);
+    q[0]=180+(q[0]-180)*P.sx;q[1]=180+(q[1]-180)*P.sy}};
+  const sitEars=pair([[148,80],[108,52],[64,22]],[[170,70],[132,36],[96,5]],13,12);
+  const sit={w:250,h:329,
+   weights(x,y){const head=Math.max(sm((78-Math.hypot(x-188,y-92))/30),y<84&&x<185?sm((96-y)/22):0);
+    return{e:y<92&&x<190?sitEars(x,y):[[0,0],[0,0]],head:head*sm((150-y)/32),tail:sm((52-x)/26)*sm((y-250)/20),body:sm((300-y)/170)}},
+   deform(q,w,P){
+    for(let i=0;i<2;i++){const e=i?P.ear2:P.ear;rot(q,i?[132,36]:[108,52],e*.6*D*w.e[i][1]);rot(q,i?[170,70]:[148,80],e*D*w.e[i][0])}
+    rot(q,[158,128],P.head*D*w.head);rot(q,[48,296],P.tail*D*w.tail);
+    q[0]+=P.lean*w.body;q[1]-=P.breath*w.body;
+    q[0]=130+(q[0]-130)*P.sx;q[1]=322+(q[1]-322)*P.sy}};
+
+  // gait: crouch, push-off, full stretch, reach, front paws down
+  const GAIT={p:[0,.16,.42,.66,.84],
+   pitch:[2,-25,-5,17,12],hindU:[-58,4,12,-20,-52],hindL:[-34,9,5,-10,-26],frontU:[46,74,2,-8,50],frontL:[14,52,-10,-6,6],
+   haunch:[-19,7,5,-9,-18],chest:[12,-9,-5,5,14],sx:[.86,1.09,1.07,1,.92],sy:[1.07,.93,.95,1,1.04],ear:[-5,-10,-30,-18,13],head:[-7,11,3,-11,-7],tail:[12,-20,-8,16,24]};
+  function track(v,p){p=((p%1)+1)%1;const K=GAIT.p,n=K.length;let i=n-1;while(i>0&&p<K[i])i--;
+   const at=j=>v[(j+n)%n],t0=K[i],t1=i===n-1?1:K[i+1],u=(p-t0)/(t1-t0),a=at(i-1),b=at(i),c=at(i+1),d=at(i+2);
+   return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u*u*u)}
+  function gait(p){const o={};for(const k in GAIT)if(k!=='p')o[k]=track(GAIT[k],p);o.ear2=track(GAIT.ear,p-.09)*.85+3;return o}
+
+  const PAD=130,SS=1.5;
+  let G,gc,prog,U,meshes={},tex={},bowImg;
+  function init(images){
+   bowImg=images.bow;gc=document.createElement('canvas');G=gc.getContext('webgl',{premultipliedAlpha:true,antialias:true});
+   const sh=(t,s)=>{const o=G.createShader(t);G.shaderSource(o,s);G.compileShader(o);if(!G.getShaderParameter(o,G.COMPILE_STATUS))throw new Error(G.getShaderInfoLog(o));return o};
+   prog=G.createProgram();G.attachShader(prog,sh(G.VERTEX_SHADER,'attribute vec2 pos,uv;uniform vec2 size;varying vec2 v;void main(){v=uv;vec2 c=pos/size*2.-1.;gl_Position=vec4(c.x,-c.y,0.,1.);}'));
+   G.attachShader(prog,sh(G.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D a,b;uniform float k;varying vec2 v;void main(){gl_FragColor=mix(texture2D(a,v),texture2D(b,v),k);}'));
+   G.bindAttribLocation(prog,0,'pos');G.bindAttribLocation(prog,1,'uv');G.linkProgram(prog);if(!G.getProgramParameter(prog,G.LINK_STATUS))throw new Error(G.getProgramInfoLog(prog));
+   U={size:G.getUniformLocation(prog,'size'),k:G.getUniformLocation(prog,'k'),a:G.getUniformLocation(prog,'a'),b:G.getUniformLocation(prog,'b')};
+   for(const [name,im] of [['plain',images.leap],['hd',images.hd],['sit',images.sit]]){
+    const t=G.createTexture();G.bindTexture(G.TEXTURE_2D,t);G.pixelStorei(G.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,im);
+    for(const [p,v] of [[G.TEXTURE_MIN_FILTER,G.LINEAR],[G.TEXTURE_MAG_FILTER,G.LINEAR],[G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE],[G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE]])G.texParameteri(G.TEXTURE_2D,p,v);tex[name]=t}
+   for(const [name,R] of [['leap',leap],['sit',sit]]){
+    const NX=Math.ceil(R.w/5),NY=Math.ceil(R.h/5),rest=[],uv=[],ws=[],idx=[];
+    for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const x=i/NX*R.w,y=j/NY*R.h;rest.push([x,y]);uv.push(i/NX,j/NY);ws.push(R.weights(x,y))}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;idx.push(a,b,c,b,d,c)}
+    const m={R,rest,ws,pos:new Float32Array(rest.length*2),vb:G.createBuffer(),ub:G.createBuffer(),ib:G.createBuffer(),n:idx.length,canvas:document.createElement('canvas')};
+    G.bindBuffer(G.ARRAY_BUFFER,m.ub);G.bufferData(G.ARRAY_BUFFER,new Float32Array(uv),G.STATIC_DRAW);
+    G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,m.ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),G.STATIC_DRAW);
+    m.canvas.width=Math.round((R.w+PAD*2)*SS);m.canvas.height=Math.round((R.h+PAD*2)*SS);meshes[name]=m}
+  }
+  function skin(name,P,a,b,k){
+   const m=meshes[name],W=m.R.w+PAD*2,H=m.R.h+PAD*2;
+   m.rest.forEach((v,i)=>{const q=[v[0],v[1]];m.R.deform(q,m.ws[i],P);m.pos[i*2]=q[0]+PAD;m.pos[i*2+1]=q[1]+PAD});
+   if(gc.width!==m.canvas.width||gc.height!==m.canvas.height){gc.width=m.canvas.width;gc.height=m.canvas.height}
+   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);
+   G.viewport(0,0,gc.width,gc.height);G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);G.useProgram(prog);G.uniform2f(U.size,W,H);G.uniform1f(U.k,k);
+   G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,tex[a]);G.uniform1i(U.a,0);G.activeTexture(G.TEXTURE1);G.bindTexture(G.TEXTURE_2D,tex[b]);G.uniform1i(U.b,1);
+   G.bindBuffer(G.ARRAY_BUFFER,m.vb);G.bufferData(G.ARRAY_BUFFER,m.pos,G.DYNAMIC_DRAW);G.enableVertexAttribArray(0);G.vertexAttribPointer(0,2,G.FLOAT,false,0,0);
+   G.bindBuffer(G.ARRAY_BUFFER,m.ub);G.enableVertexAttribArray(1);G.vertexAttribPointer(1,2,G.FLOAT,false,0,0);
+   G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,m.ib);G.drawElements(G.TRIANGLES,m.n,G.UNSIGNED_SHORT,0);
+   const c=m.canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,m.canvas.width,m.canvas.height);c.drawImage(gc,0,0);c.setTransform(SS,0,0,SS,PAD*SS,PAD*SS);
+   return {c,m,at:(x,y)=>{const q=[x,y];m.R.deform(q,m.R.weights(x,y),P);return q}};
+  }
+  // a loose ribbon end that streams and ripples behind the rabbit
+  function ribbon(c,from,angle,len,wide,phase,amp){
+   const N=18,top=[],bot=[];let x=from[0],y=from[1];
+   for(let i=0;i<=N;i++){const s=i/N,a=angle+Math.sin(phase-s*5.2)*amp*(.25+s);if(i){x+=Math.cos(a)*len/N;y+=Math.sin(a)*len/N}
+    const w=wide*(.35+.65*Math.sin(Math.min(1,s*1.15)*Math.PI*.62))*(.55+.45*Math.abs(Math.cos(phase*.55-s*3.4)));top.push([x-Math.sin(a)*w,y+Math.cos(a)*w]);bot.push([x+Math.sin(a)*w,y-Math.cos(a)*w])}
+   c.beginPath();top.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineTo(x-Math.cos(angle)*len*.1,y-Math.sin(angle)*len*.1);bot.reverse().forEach(p=>c.lineTo(p[0],p[1]));c.closePath();
+   const g=c.createLinearGradient(from[0],from[1],x,y);g.addColorStop(0,'#3d1420');g.addColorStop(.45,'#7d2b3d');g.addColorStop(.7,'#4d1828');g.addColorStop(1,'#8a3446');c.fillStyle=g;c.fill();c.lineWidth=1;c.strokeStyle='rgba(40,12,26,.8)';c.stroke();
+   c.beginPath();top.forEach((p,i)=>{const q=bot[bot.length-1-i],mx=p[0]*.68+q[0]*.32,my=p[1]*.68+q[1]*.32;i?c.lineTo(mx,my):c.moveTo(mx,my)});c.strokeStyle='rgba(214,143,140,.45)';c.lineWidth=1.1;c.stroke()}
+  function drawLeap(P,mix,time){
+   const o=skin('leap',P,'plain','hd',mix),c=o.c,knot=o.at(279,139),neck=o.at(262,118);
+   if(mix>0){c.save();c.globalAlpha=mix;
+    const back=(176+P.pitch*-.4)*Math.PI/180;
+    ribbon(c,knot,back-.18,74,6.5,time*17,.34);ribbon(c,[knot[0]-2,knot[1]+5],back+.34,58,5.5,time*15+2.1,.3);
+    const w=62,h=w*bowImg.height/bowImg.width;c.translate(knot[0]-3,knot[1]-1);c.rotate(Math.atan2(knot[1]-neck[1],knot[0]-neck[0])-.28+Math.sin(time*11)*.05);c.drawImage(bowImg,-w*.55,-h*.55,w,h);c.restore()}
+   return o.m.canvas;
+  }
+  function drawSit(P,blink,spin){
+   const o=skin('sit',P,'sit','sit',0),c=o.c;
+   if(blink>0){const e=o.at(205,88);c.save();c.translate(e[0],e[1]);c.rotate(P.head*Math.PI/180-.15);c.beginPath();c.ellipse(0,0,7.2,5.4,0,0,7);c.clip();c.fillStyle='#c9ac98';c.fillRect(-10,-8,20,16*blink);c.strokeStyle='#6a4a48';c.lineWidth=1.6;c.beginPath();c.moveTo(-9,-8+16*blink);c.quadraticCurveTo(0,-5+16*blink,9,-8+16*blink);c.stroke();c.restore()}
+   // the pocket watch hurries
+   const w=o.at(198,279);c.save();c.translate(w[0],w[1]);c.strokeStyle='#3a1c26';c.lineCap='round';
+   for(const [a,l,lw] of [[spin,23,2.2],[spin/12-1.9,16,3]]){c.lineWidth=lw;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*l,Math.sin(a)*l);c.stroke()}
+   c.fillStyle='#b69a60';c.beginPath();c.arc(0,0,2.6,0,7);c.fill();c.restore();
+   return o.m.canvas;
+  }
+  return{init,gait,drawLeap,drawSit,PAD,SS};
+ })();
+
+ // ---- choreography: each hop has weight; the rabbit lands, checks the time, and hurries on ----
+ const TAKE=.7,LEAVE=1.95;
+ function rabbitAt(t,home){
+  const u0=Math.min(innerWidth,innerHeight),cx=innerWidth/2,cy=innerHeight/2;
+  const big=innerHeight>innerWidth?1.2:1.04;   // phones need a touch more size to stay readable
+  const S=(x,y,w)=>({x:cx+x*u0,y:cy+y*u0,w:w*u0*big});
+  const A=S(-.19,.22,.28),B=S(.15,.17,.25),C=S(-.12,.13,.21),E1=S(.085,.07,.15),E2=S(-.04,.04,.085),END=S(0,.005,.015);
+  const HOPS=[[LEAVE,2.65,home,A,.30],[2.81,3.56,A,B,.34],[3.72,4.45,B,C,.30],[4.61,5.3,C,E1,.36],[5.44,6.0,E1,E2,.30],[6.12,6.7,E2,END,.26]];
+  const ease=v=>v*v*(3-2*v),lerp=(a,b,v)=>a+(b-a)*v;
+  // still the painted rabbit, gathering itself on the lawn
+  if(t<TAKE)return{kind:'leap',x:home.x,y:home.y,w:home.w,p:.08,rest:1};
+  // it takes up its watch where it stands, only a little larger than it was painted
+  if(t<LEAVE){const w=Math.max(home.w*.86,u0*.12);return{kind:'sit',s:(t-TAKE)/(LEAVE-TAKE)*1.25,x:home.x,y:home.y+home.w*.36-w*.53,w}}
+  for(let i=0;i<HOPS.length;i++){
+   const [a,b,from,to,high]=HOPS[i];
+   if(t>=a&&t<=b){const v=(t-a)/(b-a),w=lerp(from.w,to.w,v),h=Math.sin(v*Math.PI)*(from.w+to.w)*high*1.15;
+    return{kind:'leap',x:lerp(from.x,to.x,v*.8+ease(v)*.2),y:lerp(from.y,to.y,v)-h,w,p:.08+v*.76,air:true}}
+   const next=HOPS[i+1];
+   if(next&&t>b&&t<next[0]){const v=(t-b)/(next[0]-b);return{kind:'leap',x:to.x,y:to.y+Math.sin(v*Math.PI)*to.w*.045,w:to.w,p:.84+v*.24}}
+  }
+  return null;
+ }
+ const LANDINGS=[[2.65,1],[3.56,2],[4.45,3],[5.3,4],[6.0,5]];
+ function drawRabbit(t,home){
+  const seen=seg(t,.55,.75)*(1-seg(t,6.48,6.72));if(seen<=0)return;
+  const now=rabbitAt(t,home)||{kind:'leap',x:innerWidth/2,y:innerHeight/2,w:2,p:.8};
+  const unit=Math.min(innerWidth,innerHeight);
+  // ripples and petals where the paws touch down
+  for(const [when,n] of LANDINGS){const a=(t-when)/.7;if(a<0||a>1)continue;const at=rabbitAt(when-.002,home),fx=at.x,fy=at.y+at.w*.38,fade=(1-a)*(1-a)*Math.min(1,a*4)*seen*.75;
+   dctx.save();dctx.lineWidth=Math.max(1,at.w*.007*(1-a));
+   for(const k of [1,.62]){dctx.globalAlpha=fade*.9*k;dctx.strokeStyle=k===1?'#f4e6cf':'#b69a60';dctx.beginPath();dctx.ellipse(fx,fy,at.w*(.42+.55*a)*k,at.w*(.07+.12*a)*k,0,0,7);dctx.stroke()}
+   for(let i=0;i<13;i++){const dir=-Math.PI*(.06+.88*rand(n*31+i)),sp=at.w*(.3+.55*rand(n*17+i)),spread=at.w*.28*(rand(i*7+n)-.5),x=fx+spread+Math.cos(dir)*sp*a*1.4,y=fy+Math.sin(dir)*sp*a+at.w*.55*a*a,r=at.w*(.014+.016*rand(i+n));
+    dctx.globalAlpha=(1-a)*Math.min(1,a*6)*seen;dctx.fillStyle=['#8d3345','#b4606c','#f1dfc8'][i%3];dctx.beginPath();dctx.ellipse(x,y,r*1.5,r*.75,i+a*7,0,7);dctx.fill()}
+   dctx.restore()}
+  // a trail of motes where it has just been
+  if(t>LEAVE){dctx.fillStyle='#fff3dc';for(let i=1;i<=22;i++){const q=rabbitAt(t-i*.022,home);if(!q||q.kind!=='leap')continue;dctx.globalAlpha=seen*(1-i/23)*.75;const r=Math.max(.6,q.w*.011*(1-i/26)*(i%3?.6:1.15));dctx.beginPath();dctx.arc(q.x-q.w*.36+Math.sin(i*2.4+t*20)*q.w*.07,q.y+q.w*.09+Math.cos(i*1.7+t*14)*q.w*.09,r,0,7);dctx.fill()}dctx.globalAlpha=1}
+  const paint=(img,pivotX,pivotY,scale,tilt,alpha)=>{dctx.save();dctx.globalAlpha=alpha;dctx.translate(now.x,now.y);dctx.rotate(tilt);dctx.scale(scale,scale);dctx.drawImage(img,-(pivotX+RIG.PAD),-(pivotY+RIG.PAD),img.width/RIG.SS,img.height/RIG.SS);dctx.restore()};
+  const lit=smooth(seg(t,TAKE,LEAVE))*seen*(t<LEAVE?.6:1);
+  if(lit>0){const r=now.w*.72,g=dctx.createRadialGradient(now.x,now.y,0,now.x,now.y,r);g.addColorStop(0,`rgba(255,243,224,${.55*lit})`);g.addColorStop(.55,`rgba(255,243,224,${.2*lit})`);g.addColorStop(1,'rgba(255,243,224,0)');dctx.fillStyle=g;dctx.fillRect(now.x-r,now.y-r,r*2,r*2)}
+  if(now.kind==='leap'){
+   const P=RIG.gait(now.p);
+   if(now.rest!==undefined)for(const k in P)P[k]=k==='sx'||k==='sy'?1+(P[k]-1)*(1-now.rest):P[k]*(1-now.rest);   // starts exactly as painted
+   paint(RIG.drawLeap(P,t<TAKE?0:1,t),182,154,now.w/364,P.pitch*Math.PI/180,seen);
+  }else{
+   const s=now.s,k=(a,b)=>smooth(seg(s,a,b));
+   const squash=Math.sin(seg(s,0,.2)*Math.PI)*.15-Math.sin(seg(s,.18,.36)*Math.PI)*.05+k(1.04,1.22)*.12;
+   const look=k(.26,.46)*(1-k(.74,.84)),startle=k(.74,.86)*(1-k(1.05,1.2)),twitch=(a)=>Math.sin(seg(s,a,a+.16)*Math.PI*3)*(1-seg(s,a,a+.16));
+   const P={sx:1+squash*.8,sy:1-squash,head:look*17-startle*8+Math.sin(s*9)*look*1.5,lean:look*5-startle*4+k(1.04,1.22)*10,breath:Math.sin(s*8.5)*2.2,tail:twitch(.5)*16+startle*10,
+    ear:Math.sin(seg(s,0,.34)*Math.PI*2)*-14*(1-seg(s,0,.34))+twitch(.38)*15-look*7+startle*17-k(1.06,1.22)*24,
+    ear2:Math.sin(seg(s,.05,.4)*Math.PI*2)*-11*(1-seg(s,.05,.4))+twitch(.58)*-13+look*8+startle*10-k(1.08,1.22)*20};
+   const blink=Math.max(Math.sin(seg(s,.3,.44)*Math.PI),Math.sin(seg(s,.66,.76)*Math.PI));
+   paint(RIG.drawSit(P,blink,-1.6+s*4+Math.pow(k(.35,1.2),2)*24),130,190,now.w/250,0,seen);
+   // the moment it realises it is late
+   const a=seg(s,.76,1.05);if(a>0&&a<1){const hx=now.x+now.w*.2,hy=now.y-now.w*.62;for(let i=0;i<7;i++){const d=-Math.PI*(.1+i*.13),r=now.w*(.16+.28*a);sparkle2(hx+Math.cos(d)*r,hy+Math.sin(d)*r,now.w*.026*(1-a*.5),Math.sin(a*Math.PI))}}
+  }
+  // soft puff that carries one pose into the next
+  for(const when of [TAKE,LEAVE]){const a=(t-when+.15)/.3;if(a<=0||a>=1)continue;const g=dctx.createRadialGradient(now.x,now.y,0,now.x,now.y,now.w*.8);g.addColorStop(0,`rgba(255,244,226,${Math.sin(a*Math.PI)*.8})`);g.addColorStop(1,'rgba(255,244,226,0)');dctx.fillStyle=g;dctx.fillRect(now.x-now.w,now.y-now.w,now.w*2,now.w*2)}
+ }
+ function sparkle2(x,y,r,a){dctx.save();dctx.globalAlpha=a;dctx.fillStyle='#fff3d6';dctx.beginPath();dctx.moveTo(x,y-r*1.8);dctx.quadraticCurveTo(x,y,x+r,y);dctx.quadraticCurveTo(x,y,x,y+r*1.8);dctx.quadraticCurveTo(x,y,x-r,y);dctx.quadraticCurveTo(x,y,x,y-r*1.8);dctx.fill();dctx.restore()}
+
+ function dreamFrame(ms){
+  const t=Math.min(ms,DURATION)/1000,W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,unit=Math.min(W,H),diag=Math.hypot(W,H)/2;
+  dctx.setTransform(dw/W,0,0,dh/H,0,0);dctx.globalAlpha=1;
+  // 1. the revealed otherworld, camera easing toward the lawn
+  const push=Math.pow(seg(t,0,2.6),1.8),zoom=1+.34*push;
+  const s=Math.max(W/fantasy.naturalWidth,H/fantasy.naturalHeight)*zoom,iw=fantasy.naturalWidth*s,ih=fantasy.naturalHeight*s;
+  const ix=clamp(cx-(.5+.02*push)*iw,W-iw,0),iy=clamp(cy-(FOCUS+(.71-FOCUS)*push)*ih,H-ih,0);
+  dctx.drawImage(fantasy,ix,iy,iw,ih);
+  const take=seg(t,.55,.8);
+  if(take>0){dctx.globalAlpha=take;dctx.drawImage(patch,ix+560*s,iy+1015*s,140*s,120*s);dctx.globalAlpha=1}
+  // lift the dusk gradually so the painting meets the pale tunnel
+  const lift=smooth(seg(t,.3,2.2));if(lift>0){dctx.globalCompositeOperation='screen';dctx.globalAlpha=.06*lift;dctx.fillStyle='#e9d3d6';dctx.fillRect(0,0,W,H);dctx.globalCompositeOperation='source-over';dctx.globalAlpha=1}
+  // 2. the hole opens
+  const open=smooth(seg(t,1.82,3.1)),collapse=Math.pow(seg(t,5.9,7.25),2),exit=Math.pow(seg(t,5.55,8.15),2.1);
+  if(open>0){
+   const fall=seg(t,1.35,8.15),flow=fall*5.8+fall*fall*3.8;
+   gl.viewport(0,0,glc.width,glc.height);gl.uniform2f(uni.res,glc.width,glc.height);gl.uniform1f(uni.flow,flow);gl.uniform1f(uni.time,t);gl.uniform1f(uni.squeeze,1);gl.drawArrays(gl.TRIANGLES,0,3);
+   const R=open*diag*1.06;
+   dctx.save();if(open<1){bloom(cx,cy,R,open*1.3);dctx.clip()}dctx.drawImage(glc,0,0,W,H);dctx.restore();
+   if(open<1){bloom(cx,cy,R,open*1.3);gilt(unit*.016)}
+  }
+  // 3. painted keepsakes drift out of the depths
+  const shown=smooth(seg(t,2.3,3.3))*(1-seg(t,6.5,7.1));
+  if(shown>0){
+   const kinds=['rose0','armillary','rose1','hourglass','rose2','cage','rose4','hourglass','rose5','rose1'];
+   const list=[];
+   for(let i=0;i<20;i++){const z=(rand(i+3)*.35+i/20+(t-2)*.20)%1;list.push({i,z})}
+   list.sort((a,b)=>a.z-b.z);
+   for(const {i,z} of list){
+    const kind=kinds[i%kinds.length],rose=kind.startsWith('rose');
+    const a=i*2.39996+(i%2?1:-1)*z*1.25,rad=(.12+Math.pow(z,2)*1.0)*diag*(1-collapse);
+    const w=unit*(rose?.19:.17)*(.12+Math.pow(z,1.8)*1.15)*(1-.9*collapse);
+    sprite(SPR[kind],cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*.9,w,(i%2?1:-1)*(z*1.1-.45),shown*Math.min(1,z*5)*Math.min(1,(1-z)*6));
+   }
+   const d=seg(t,3.1,5.7);
+   if(d>0&&d<1)sprite(SPR.dragon,W*(1.15-1.35*d),cy-unit*(.30-.07*Math.sin(d*5)),unit*(.50-.2*d),-.08+.08*Math.sin(d*14),shown*Math.min(1,d*6,(1-d)*6),true);
+  }
+  // 5. the end of the tunnel is a window: the moonlit castle grows out of its deepest ring
+  if(exit>0){
+   const settle=smooth(seg(t,5.55,8.9)),cz=1+.55*(1-settle);
+   const cs=Math.max(W/castle.naturalWidth,H/castle.naturalHeight)*cz,cw=castle.naturalWidth*cs,ch=castle.naturalHeight*cs;
+   // begin on the moon and towers, then ease back to the whole painting
+   const fy=.5-.17*(1-settle);
+   const endP=H>W?.78:.5;   // portrait screens finish on the castle and moon
+   const px=clamp((cx-.65*cw)*(1-settle)+(W-cw)*endP*settle,W-cw,0),py=clamp(cy-fy*ch,H-ch,0),R=exit*diag*1.1,rot=1.1*(1-exit);
+   const open1=exit<.999;
+   dctx.save();if(open1){bloom(cx,cy,R,rot);dctx.clip()}
+   dctx.drawImage(castle,px,py,cw,ch);
+   if(open1){const g=dctx.createRadialGradient(cx,cy,R*.55,cx,cy,R*1.1);g.addColorStop(0,'rgba(153,130,158,0)');g.addColorStop(1,'rgba(153,130,158,.8)');dctx.fillStyle=g;dctx.fillRect(0,0,W,H)}
+   dctx.restore();
+   const mist=1-smooth(seg(t,5.75,6.7));
+   if(open1&&mist>0){const g=dctx.createRadialGradient(cx,cy,0,cx,cy,R*1.5);g.addColorStop(0,`rgba(242,230,219,${mist})`);g.addColorStop(1,'rgba(242,230,219,0)');dctx.fillStyle=g;dctx.fillRect(cx-R*1.5,cy-R*1.5,R*3,R*3)}
+   if(open1){bloom(cx,cy,R,rot);dctx.strokeStyle='rgba(224,207,189,.95)';dctx.lineWidth=unit*.026*(1-.5*exit);dctx.stroke();gilt(unit*.012)}
+  }
+   // 4. the white rabbit
+  drawRabbit(t,{x:ix+(583.75+45.5)*s,y:iy+(1037+38.5)*s,w:91*s});
+ }
+ function tickDream(now){if(!finishing)return;const ms=now-startStamp;dreamFrame(ms);if(ms<DURATION)dreamRAF=requestAnimationFrame(tickDream);else showFinale()}
+ function stopAnimation(){cancelAnimationFrame(dreamRAF);clearTimeout(finishTimer)}
+ function returnToReality(){stopAnimation();finishing=false;portal.classList.remove('on');portal.setAttribute('aria-hidden','true');finale.classList.remove('on','ready');finale.setAttribute('aria-hidden','true');resetExplore();stage.focus({preventScroll:true})}
+ function showFinale(){if(!finishing||finale.classList.contains('on'))return;stopAnimation();finale.classList.add('on','ready');finale.setAttribute('aria-hidden','false');finishTimer=setTimeout(()=>{portal.classList.remove('on');portal.setAttribute('aria-hidden','true')},800);document.querySelector('#back-reality').focus({preventScroll:true})}
+ async function startFall(){if(finishing)return;finishing=true;
+  if(reduced.matches){showFinale();return}
+  try{await prepare()}catch(e){console.error(e);showFinale();return}
+  if(!finishing||finale.classList.contains('on'))return;
+  resizeDream();startStamp=performance.now();dreamFrame(0);portal.classList.add('on');portal.setAttribute('aria-hidden','false');skip.focus();dreamRAF=requestAnimationFrame(tickDream)}
+ prepare().catch(e=>console.error(e));
+ skip.addEventListener('click',showFinale);document.querySelector('#back-reality').addEventListener('click',returnToReality);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&finishing)returnToReality()});
+ // ---- Website handoff: tell the archive (when embedded) to open, or go to the homepage ----
+ document.querySelector('#enter-archive').addEventListener('click',()=>{
+  if(window.parent!==window)window.parent.postMessage({type:'yurong-intro:done'},location.origin);
+  else location.href='/';
+ });
+ window.addEventListener('resize',()=>{if(finishing)resizeDream()});
+ // ---- Handoff: the painting finishes itself, then the white rabbit leads the way ----
+ const rabbitBtn=$('#rabbit'),skipMain=$('#skip-main');
+ const HOME={x:629,y:1075.5,w:91,h:77};           // painted rabbit, in picture pixels
+ const GW=136,GH=181,NEED=.38;                     // spread grid; share of the visible picture to explore
+ const probe=document.createElement('canvas');probe.width=GW;probe.height=GH;const pc=probe.getContext('2d',{willReadFrequently:true});
+ const wave=document.createElement('canvas');wave.width=GW;wave.height=GH;const wc=wave.getContext('2d');
+ const waveData=wc.createImageData(GW,GH),edgeLayer=document.createElement('canvas');edgeLayer.width=GW;edgeLayer.height=GH;
+ const ec=edgeLayer.getContext('2d'),edgeData=ec.createImageData(GW,GH);
+ let phase='explore',phaseStart=0,arrival=null,arrivalMax=1,lastCheck=0,found=false,born=performance.now();
+ const ease=u=>u*u*(3-2*u),unit01=v=>Math.max(0,Math.min(1,v));
+ function readMask(){pc.clearRect(0,0,GW,GH);pc.drawImage(mask,0,0,GW,GH);return pc.getImageData(0,0,GW,GH).data}
+ function visibleShare(d){const c=canvas.getBoundingClientRect(),k=GW/c.width;const x0=Math.max(0,Math.floor(-c.left*k)),x1=Math.min(GW,Math.ceil((innerWidth-c.left)*k)),y0=Math.max(0,Math.floor(-c.top*k)),y1=Math.min(GH,Math.ceil((innerHeight-c.top)*k));let n=0,s=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){n++;s+=Math.min(1,d[(y*GW+x)*4+3]/170)}return n?s/n:0}
+ function placeRabbit(){const c=canvas.getBoundingClientRect(),k=c.width/W,s=Math.max(56,HOME.w*k*1.25);rabbitBtn.style.width=rabbitBtn.style.height=s+'px';rabbitBtn.style.left=(c.left+HOME.x*k)+'px';rabbitBtn.style.top=(c.top+HOME.y*k)+'px'}
+ // arrival time of the magic at every cell: starts at what was painted and creeps outward unevenly, like ink in paper
+ function buildSpread(d){
+  const N=GW*GH,dist=new Float32Array(N).fill(1e9),heap=[];
+  const push=(v,i)=>{heap.push([v,i]);let n=heap.length-1;while(n){const p=(n-1)>>1;if(heap[p][0]<=heap[n][0])break;[heap[p],heap[n]]=[heap[n],heap[p]];n=p}};
+  const pop=()=>{const top=heap[0],end=heap.pop();if(heap.length){heap[0]=end;let n=0;for(;;){let m=n,l=2*n+1,r=l+1;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===n)break;[heap[m],heap[n]]=[heap[n],heap[m]];n=m}}return top};
+  const vnoise=(x,y)=>{const h=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v};
+  let any=false;for(let i=0;i<N;i++)if(d[i*4+3]>110){dist[i]=0;push(0,i);any=true}
+  if(!any){const i=Math.round(HOME.y/H*GH)*GW+Math.round(HOME.x/W*GW);dist[i]=0;push(0,i)}
+  while(heap.length){const [v,i]=pop();if(v>dist[i])continue;const x=i%GW,y=(i/GW)|0;
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=GW||Y>=GH)continue;const j=Y*GW+X;const cost=Math.hypot(dx,dy)*(.35+2.6*Math.pow(vnoise(X/9,Y/9),2)+.7*vnoise(X/3,Y/3));if(v+cost<dist[j]){dist[j]=v+cost;push(dist[j],j)}}}
+  arrivalMax=1;for(let i=0;i<N;i++)arrivalMax=Math.max(arrivalMax,dist[i]);arrival=dist;
+ }
+ function beginBloom(){
+  if(phase!=='explore'||finishing)return;
+  phase='bloom';phaseStart=performance.now();full=true;active=false;position=null;last=null;
+  stage.classList.add('blooming');buildSpread(readMask());
+ }
+ function resetExplore(){phase='explore';found=false;born=performance.now();arrival=null;full=false;active=false;last=null;position=null;mc.clearRect(0,0,W,H);stage.classList.remove('blooming');rabbitBtn.classList.remove('found');rabbitBtn.tabIndex=-1;skipMain.hidden=false;pending=true}
+ function sparkle(x,y,r,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#fff6dc';ctx.beginPath();ctx.moveTo(x,y-r*1.6);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r*1.6);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r*1.6);ctx.fill();ctx.restore()}
+ function halo(a,r){if(a<=0)return;const g=ctx.createRadialGradient(HOME.x,HOME.y,0,HOME.x,HOME.y,r);g.addColorStop(0,`rgba(255,240,205,${a})`);g.addColorStop(1,'rgba(255,240,205,0)');ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(HOME.x-r,HOME.y-r,r*2,r*2);ctx.restore()}
+ function frame(now){
+  if(finishing){requestAnimationFrame(frame);return}
+  if(phase==='explore'){
+   if(active&&position)dab(position.x,position.y,.11);
+   if(now-lastCheck>220){lastCheck=now;const d=readMask(),i=(Math.round(HOME.y/H*GH)*GW+Math.round(HOME.x/W*GW))*4+3;
+    if(!found&&d[i]>140){found=true;rabbitBtn.classList.add('found');rabbitBtn.tabIndex=0}
+    if(visibleShare(d)>=NEED)beginBloom()}
+   render();
+   // wordless invitation: a few glints near the hidden rabbit; a steady glow once it is found
+   const idle=unit01((now-born-2500)/1500);
+   if(found){halo(.28+.12*Math.sin(now/420),105);for(let n=0;n<3;n++){const a=now/900+n*2.1;sparkle(HOME.x+Math.cos(a)*66,HOME.y+Math.sin(a)*46,5,.5+.4*Math.sin(now/260+n*2))}}
+   else if(idle>0)for(let n=0;n<4;n++){const p=(now/2400+n/4)%1;sparkle(HOME.x+Math.sin(n*2.3+now/1700)*55,HOME.y+30-p*95,4+3*(n%2),idle*Math.sin(p*Math.PI)*.85)}
+  }else if(phase==='bloom'){
+   const dur=reduced.matches?500:2600,u=unit01((now-phaseStart)/dur),front=reduced.matches?arrivalMax+9:ease(u)*(arrivalMax+9);
+   for(let i=0;i<GW*GH;i++){const lead=front-arrival[i],a=reduced.matches?u:unit01(lead/7);waveData.data[i*4]=waveData.data[i*4+1]=waveData.data[i*4+2]=255;waveData.data[i*4+3]=a*255;
+    edgeData.data[i*4]=255;edgeData.data[i*4+1]=222;edgeData.data[i*4+2]=160;edgeData.data[i*4+3]=!reduced.matches&&arrival[i]>0?Math.max(0,1-Math.abs(lead-3)/3.5)*190*(1-u*u):0}
+   wc.putImageData(waveData,0,0);ec.putImageData(edgeData,0,0);mc.drawImage(wave,0,0,W,H);render();
+   ctx.save();ctx.globalCompositeOperation='screen';ctx.drawImage(edgeLayer,0,0,W,H);ctx.restore();
+   if(!reduced.matches)for(let i=7;i<GW*GH;i+=61){const lead=front-arrival[i];if(arrival[i]>0&&lead>0&&lead<7)sparkle((i%GW)*W/GW,((i/GW)|0)*H/GH,4+(i%5),Math.sin(lead/7*Math.PI)*(1-u))}
+   if(u>=1){mc.fillStyle='#fff';mc.fillRect(0,0,W,H);phase='awake';phaseStart=now;if(reduced.matches){phase='gone';startFall()}else{rabbitBtn.classList.add('found');rabbitBtn.tabIndex=0}}
+  }else if(phase==='awake'){
+   const u=unit01((now-phaseStart)/1600);render();
+   if(SPR.leap&&patch){const w=HOME.w,h=w*SPR.leap.height/SPR.leap.width,hop=u<.9?Math.abs(Math.sin(u/.9*Math.PI*2)):0;
+    ctx.globalAlpha=unit01(u*8)*unit01((1-u)*14);ctx.drawImage(patch,560,1015,140,120);ctx.globalAlpha=1;
+    if(u>.04&&u<.94)ctx.drawImage(SPR.leap,HOME.x-w/2,HOME.y-h/2-hop*34,w,h)}
+   halo(.28*Math.sin(Math.min(1,u*1.15)*Math.PI)+.08,130);
+   for(let n=0;n<14;n++){const p=unit01(u*1.5-n*.035);if(p>0&&p<1)sparkle(HOME.x+Math.sin(n*2.4)*100*p,HOME.y-p*120+Math.cos(n*1.7)*35,3+(n%4),Math.sin(p*Math.PI))}
+   if(u>=1)goNow();
+  }
+  placeRabbit();requestAnimationFrame(frame);
+ }
+ function goNow(){if(finishing)return;phase='gone';mc.fillStyle='#fff';mc.fillRect(0,0,W,H);render();skipMain.hidden=true;startFall()}
+ rabbitBtn.addEventListener('click',()=>{if(phase==='explore'&&found)beginBloom();else if(phase==='awake')goNow()});
+ skipMain.addEventListener('click',()=>{if(finishing)return;phase='gone';full=true;active=false;skipMain.hidden=true;finishing=true;showFinale()});
+ stage.addEventListener('keydown',e=>{if(e.key==='Enter'&&phase==='explore'&&found){e.preventDefault();beginBloom()}});
+ render();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

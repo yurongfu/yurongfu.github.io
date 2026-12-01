@@ -4,6 +4,7 @@ import { Navigation } from './components/Navigation'
 import { DecorativeFrame } from './components/DecorativeFrame'
 import { OrnamentalDivider } from './components/OrnamentalDivider'
 import { PetalCursorTrail } from './components/PetalCursorTrail'
+import { IntroOverlay } from './components/IntroOverlay'
 import './App.css'
 
 function App() {
@@ -169,6 +170,7 @@ function App() {
         </footer>
       </div>
       <PetalCursorTrail />
+      <IntroOverlay />
     </>
   )
 }
