@@ -30,8 +30,8 @@ const PALETTE = {
   lilac: 0xd7c5dd,
   green: 0x365a54,
   gold: 0xb69a60,
-  /* the dark of the room, a near-black wine */
-  dusk: 0x14080b,
+  /* the dark of the room, a near-black plum */
+  dusk: 0x110a12,
 }
 
 const PIECE_SCALE = 1.18
@@ -199,7 +199,7 @@ export class ChessWorld {
     const board = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 8),
       new THREE.MeshPhysicalMaterial({
-        map: checkerTexture(8, '#f1e6d0', '#3d1826'),
+        map: checkerTexture(8, '#f1e6d0', '#35192f'),
         roughness: 0.3,
         clearcoat: 0.6,
         clearcoatRoughness: 0.2,
@@ -226,11 +226,13 @@ export class ChessWorld {
 
     // red velvet drapes on every side
     const velvet = new THREE.MeshPhysicalMaterial({
-      color: 0x5e1820,
+      // deep purple velvet: the design system's redpurple, pressed darker,
+      // with a lilac sheen on the folds
+      color: 0x3a1a33,
       roughness: 0.9,
       sheen: 1,
       sheenRoughness: 0.4,
-      sheenColor: new THREE.Color(0xa83f40),
+      sheenColor: new THREE.Color(0x8e5264),
       side: THREE.DoubleSide,
     })
     const H = 11
@@ -252,7 +254,7 @@ export class ChessWorld {
   }
 
   private buildLights() {
-    this.scene.add(new THREE.HemisphereLight(0xd7c5dd, 0x14080b, 0.12))
+    this.scene.add(new THREE.HemisphereLight(0xd7c5dd, 0x110a12, 0.14))
 
     // one pool of warm light on the board; the room falls away into dark
     const key = new THREE.SpotLight(0xffd9a8, 75, 30, Math.PI / 7.5, 0.8, 1.6)
@@ -323,22 +325,25 @@ export class ChessWorld {
 
   private buildPieces(entries: BoardEntry[]) {
     const red = new THREE.MeshPhysicalMaterial({
-      color: 0x8c1f29,
+      // purple lacquer: the design system's redpurple, deepened
+      color: 0x5e2a52,
       roughness: 0.14,
       metalness: 0,
       clearcoat: 1,
       clearcoatRoughness: 0.06,
       sheen: 0.2,
-      sheenColor: new THREE.Color(0xc9a7b5),
+      sheenColor: new THREE.Color(0xd7c5dd),
     })
     const ivory = new THREE.MeshPhysicalMaterial({
-      color: PALETTE.ivory,
+      // ivory with a breath of lilac
+      color: 0xeee2e0,
       roughness: 0.22,
       clearcoat: 1,
       clearcoatRoughness: 0.1,
     })
     const ink = new THREE.MeshPhysicalMaterial({
-      color: 0x1a1417,
+      // black with a plum undertone
+      color: 0x1d1220,
       roughness: 0.2,
       clearcoat: 1,
       clearcoatRoughness: 0.08,
@@ -480,7 +485,7 @@ export class ChessWorld {
     piece.group.traverse((child) => {
       const material = (child as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined
       if (!material || !('emissive' in material)) return
-      material.emissive.setHex(on ? (piece.entry.side === 'red' ? 0x6a0c0c : 0x3a2e18) : 0x000000)
+      material.emissive.setHex(on ? (piece.entry.side === 'red' ? 0x3e1238 : 0x3a2a38) : 0x000000)
     })
   }
 
