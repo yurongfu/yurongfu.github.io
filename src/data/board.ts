@@ -110,10 +110,7 @@ const personalEntries: BoardEntry[] = [
     arcana: 'The Moon',
     title: 'Current Obsessions ✧',
     category: 'On the mind',
-    body: [
-      'Code Geass: Lelouch of the Rebellion, currently watching with my boyfriend ♡',
-      'Also into: vintage shoujo manga, gothic fantasy, and making little things on the internet.',
-    ],
+    body: [],
     links: [],
   },
   {
