@@ -31,11 +31,11 @@ const PALETTE = {
 }
 
 const PIECE_SCALE = 1.18
-const DEFAULT_CAMERA = new THREE.Vector3(-1.3, 6.4, 11.2)
-const DEFAULT_TARGET = new THREE.Vector3(-1.3, 0.2, -0.4)
+const DEFAULT_CAMERA = new THREE.Vector3(-1.6, 4.4, 11.6)
+const DEFAULT_TARGET = new THREE.Vector3(-1.6, 1.7, -1.2)
 // on tall screens the board sits in the lower half, under the title
-const TALL_CAMERA = new THREE.Vector3(0, 9.5, 12.5)
-const TALL_TARGET = new THREE.Vector3(0, 2.2, -0.4)
+const TALL_CAMERA = new THREE.Vector3(0, 6.6, 15)
+const TALL_TARGET = new THREE.Vector3(0, 4.3, -1.5)
 
 export function squareToPosition(square: string) {
   const file = square.charCodeAt(0) - 97
@@ -110,7 +110,7 @@ export class ChessWorld {
     pmrem.dispose()
 
     this.scene.background = new THREE.Color(PALETTE.ink)
-    this.scene.fog = new THREE.Fog(PALETTE.ink, 13, 30)
+    this.scene.fog = new THREE.Fog(PALETTE.ink, 16, 36)
 
     this.buildRoom()
     this.buildLights()
@@ -247,32 +247,38 @@ export class ChessWorld {
   }
 
   /**
-   * The keeper's portrait, standing behind the board. Drop a transparent
-   * PNG at public/avatar/keeper.png and she appears; until then the board
-   * simply has no figure.
+   * "0 · The Keeper": Yurong's portrait printed as a giant tarot card,
+   * standing at the far edge of the board. Clicking it opens the About card.
    */
   private loadAvatar() {
-    new THREE.TextureLoader().load(
-      '/avatar/keeper.png',
-      (texture) => {
-        if (this.disposed) return
-        texture.colorSpace = THREE.SRGBColorSpace
-        const image = texture.image as { width: number; height: number }
-        const height = 7.2
-        const width = (height * image.width) / image.height
-        const avatar = new THREE.Mesh(
-          new THREE.PlaneGeometry(width, height),
-          new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false }),
-        )
-        avatar.position.set(0, height / 2 - 0.3, -5.2)
-        this.avatar = avatar
-        this.scene.add(avatar)
-      },
-      undefined,
-      () => {
-        /* no portrait yet */
-      },
-    )
+    const width = 3.8
+    const height = width * (4 / 3)
+    const edge = new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.85, roughness: 0.3 })
+    const back = new THREE.MeshPhysicalMaterial({ color: 0x2a1013, roughness: 0.4, clearcoat: 0.8 })
+    const face = new THREE.MeshPhysicalMaterial({ color: 0xe8e2da, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.2, fog: false })
+    // box faces: +x, -x, +y, -y, +z (front), -z (back)
+    const card = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.05), [edge, edge, edge, edge, face, back])
+    card.castShadow = true
+    card.position.set(0.3, height / 2 + 0.15, -5.1)
+    card.rotation.set(-0.06, -0.12, 0.015)
+    card.userData.base = card.position.y
+    card.userData.id = 'about'
+    this.avatar = card
+    this.scene.add(card)
+
+    // a soft warm light on the card, like a gallery spot
+    const spot = new THREE.SpotLight(0xffe0bc, 40, 14, Math.PI / 7, 0.6, 1.4)
+    spot.position.set(1.5, 7.5, -1)
+    spot.target = card
+    this.scene.add(spot)
+
+    new THREE.TextureLoader().load('/avatar/keeper-card.webp', (texture) => {
+      if (this.disposed) return
+      texture.colorSpace = THREE.SRGBColorSpace
+      texture.anisotropy = 8
+      face.map = texture
+      face.needsUpdate = true
+    })
   }
 
   /* ---------------- interaction ---------------- */
@@ -297,13 +303,13 @@ export class ChessWorld {
 
   private pick() {
     this.raycaster.setFromCamera(this.pointer, this.camera)
-    const hits = this.raycaster.intersectObjects(
-      this.pieces.map((p) => p.group),
-      true,
-    )
+    const targets: THREE.Object3D[] = this.pieces.map((p) => p.group)
+    if (this.avatar) targets.push(this.avatar)
+    const hits = this.raycaster.intersectObjects(targets, true)
     if (!hits.length) return null
     let object: THREE.Object3D | null = hits[0].object
     while (object && !object.userData.id) object = object.parent
+    if (object === this.avatar) return this.pieces.find((p) => p.entry.id === 'about') ?? null
     return this.pieces.find((p) => p.group === object) ?? null
   }
 
@@ -406,7 +412,9 @@ export class ChessWorld {
     )
     this.camera.lookAt(this.camTarget)
 
-    if (this.avatar) this.avatar.lookAt(this.camera.position.x, this.avatar.position.y, this.camera.position.z)
+    if (this.avatar && !this.reducedMotion) {
+      this.avatar.position.y = this.avatar.userData.base + Math.sin(t * 0.8) * 0.06
+    }
 
     this.renderer.render(this.scene, this.camera)
   }

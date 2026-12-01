@@ -182,7 +182,11 @@ export function BoardPage() {
               ×
             </button>
           </header>
-          <ChessPiece kind={entry.piece} className="reading__piece" />
+          {entry.image ? (
+            <img className="reading__image" src={entry.image.src} alt={entry.image.alt} />
+          ) : (
+            <ChessPiece kind={entry.piece} className="reading__piece" />
+          )}
           <p className="reading__category">{entry.category}</p>
           <h2 id="reading-title">{entry.title}</h2>
           {entry.body.map((paragraph) => (

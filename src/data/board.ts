@@ -19,6 +19,7 @@ export type BoardEntry = {
   body: string[]
   list?: { label: string; items: string[] }[]
   note?: string
+  image?: { src: string; alt: string }
   links: ProjectLink[]
 }
 
@@ -57,7 +58,11 @@ const personalEntries: BoardEntry[] = [
     numeral: 'II',
     arcana: 'The High Priestess',
     title: 'A small hello',
-    category: 'About the keeper',
+    category: 'About the keeper · 0, The Keeper',
+    image: {
+      src: '/avatar/keeper-portrait.webp',
+      alt: 'The keeper: a red-haired girl with smoky eyes lying on a checkered floor, gripping a giant red lacquer pawn.',
+    },
     body: [
       "I'm Yurong, a Computer Science student at UVA who loves building things, making music, and getting lost in stories.",
       'Somewhere between code, theatre, philosophy, and a little bit of magic, this archive came to life. ♡',

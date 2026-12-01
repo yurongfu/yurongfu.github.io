@@ -429,6 +429,17 @@
   stroke-width: 3;
 }
 
+.reading__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 12px 0 4px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+}
+
 .reading--red .reading__piece {
   fill: var(--red);
   stroke: var(--ivory);
