@@ -10,10 +10,10 @@ type NavItem = {
 }
 
 const navItems: NavItem[] = [
-  { square: 'a8', label: 'The Board', href: '/#spread', piece: 'pawn' },
-  { square: 'c8', label: 'About', href: '/#about', piece: 'bishop' },
-  { square: 'e8', label: 'Arcana', href: '/arcana', piece: 'knight' },
-  { square: 'g8', label: 'Diary', href: '/#diary', piece: 'rook' },
+  { square: 'a8', label: 'The Board', href: '/', piece: 'pawn' },
+  { square: 'c8', label: 'About', href: '/#about', piece: 'queen' },
+  { square: 'e8', label: 'All cards', href: '/arcana', piece: 'knight' },
+  { square: 'g8', label: 'Diary', href: '/#updates', piece: 'rook' },
 ]
 
 export function SiteHeader({ current }: { current: 'home' | 'arcana' }) {
@@ -31,7 +31,7 @@ export function SiteHeader({ current }: { current: 'home' | 'arcana' }) {
         {navItems.map((item) => {
           const isCurrent =
             (current === 'arcana' && item.href === '/arcana') ||
-            (current === 'home' && item.href === '/#spread')
+            (current === 'home' && item.href === '/')
           return (
             <a
               key={item.square}
