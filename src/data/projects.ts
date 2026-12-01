@@ -1,3 +1,5 @@
+import type { PieceKind } from '../components/ChessPiece'
+
 export type ProjectLink = {
   label: string
   url: string
@@ -9,6 +11,8 @@ export type TarotProject = {
   tarotTitle: string
   projectTitle: string
   category: string
+  /** the chess piece that stands for this card on the board */
+  piece: PieceKind
   keywords: string[]
   description: string
   technologies: string[]
@@ -18,6 +22,7 @@ export type TarotProject = {
 export const projects: TarotProject[] = [
   {
     id: 'tower',
+    piece: 'rook',
     romanNumeral: 'XVI',
     tarotTitle: 'The Tower',
     projectTitle: 'Apache HBase Reliability Research',
@@ -39,6 +44,7 @@ export const projects: TarotProject[] = [
   },
   {
     id: 'magician',
+    piece: 'bishop',
     romanNumeral: 'I',
     tarotTitle: 'The Magician',
     projectTitle: 'Intelligence Management System',
@@ -51,6 +57,7 @@ export const projects: TarotProject[] = [
   },
   {
     id: 'chariot',
+    piece: 'knight',
     romanNumeral: 'VII',
     tarotTitle: 'The Chariot',
     projectTitle: 'Ranked Matchmaking Service',
@@ -63,6 +70,7 @@ export const projects: TarotProject[] = [
   },
   {
     id: 'moon',
+    piece: 'queen',
     romanNumeral: 'XVIII',
     tarotTitle: 'The Moon',
     projectTitle: 'Umbra',
@@ -75,6 +83,7 @@ export const projects: TarotProject[] = [
   },
   {
     id: 'wheel-of-fortune',
+    piece: 'pawn',
     romanNumeral: 'X',
     tarotTitle: 'Wheel of Fortune',
     projectTitle: 'Calendar Buddy',
@@ -87,6 +96,7 @@ export const projects: TarotProject[] = [
   },
   {
     id: 'judgement',
+    piece: 'king',
     romanNumeral: 'XX',
     tarotTitle: 'Judgement',
     projectTitle: 'And Then There Were None — Sound Design',

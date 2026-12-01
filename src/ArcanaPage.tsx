@@ -1,23 +1,84 @@
-import { Navigation } from './components/Navigation'
-import { OrnamentalDivider } from './components/OrnamentalDivider'
+import { useState, type CSSProperties } from 'react'
+import { ArcaneEyeTransition } from './components/ArcaneEyeTransition'
 import { PetalCursorTrail } from './components/PetalCursorTrail'
-import { TarotDeck } from './components/TarotDeck'
+import { ProjectDetail } from './components/ProjectDetail'
+import { CoffeeCup, SiteFooter, SiteHeader } from './components/SiteChrome'
+import { TarotFace, type CardTone } from './components/TarotCard'
+import { projects, type TarotProject } from './data/projects'
+import { useArcaneEyeReveal } from './hooks/useArcaneEyeReveal'
+import './App.css'
+
+const tones: CardTone[] = ['ink', 'ivory', 'petrol', 'lilac', 'ivory', 'ink']
+const tilts = [-2, 1.5, -1, 2, -1.5, 1]
+const files = 'abcdefgh'
 
 export function ArcanaPage() {
+  const [selectedProject, setSelectedProject] = useState<TarotProject | null>(null)
+  const { isRevealing, openWithReveal } = useArcaneEyeReveal()
+
   return (
     <>
       <div className="site-shell">
-        <Navigation />
-        <div className="arcana-return-link">
-          <a href="/">← Return to Yurong&apos;s Archive</a>
-        </div>
-        <TarotDeck />
-        <footer className="site-footer">
-          <OrnamentalDivider asset="rose" className="site-footer__divider" />
-          <p>Hand-kept on the little web · Yurong&apos;s Archive</p>
-          <span aria-hidden="true" />
-        </footer>
+        <SiteHeader current="arcana" />
+
+        <main className="arcana" id="arcana">
+          <header className="arcana__heading">
+            <a className="arcana__back" href="/">
+              <span aria-hidden="true">←</span> Back to the board
+            </a>
+            <p className="eyebrow">A private collection · Six Major Arcana</p>
+            <h1>
+              The Personal <em>Arcana</em>
+            </h1>
+            <p className="arcana__intro">
+              Every work is a card and every card is a piece. Choose one to
+              turn it over and read its record.
+            </p>
+          </header>
+
+          <section className="spread spread--arcana" aria-label="Project cards">
+            <div className="spread__cloth" aria-hidden="true" />
+            <CoffeeCup className="spread__cup spread__cup--one" />
+
+            <ul className="spread__grid spread__grid--arcana">
+              {projects.map((project, index) => (
+                <li
+                  key={project.id}
+                  className={`tarot tarot--${tones[index]} tarot--draw`}
+                  style={{ '--tilt': `${tilts[index]}deg` } as CSSProperties}
+                >
+                  <button
+                    className="tarot__button"
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => openWithReveal(() => setSelectedProject(project))}
+                  >
+                    <TarotFace
+                      numeral={project.romanNumeral}
+                      arcana={project.tarotTitle}
+                      piece={project.piece}
+                      tone={tones[index]}
+                      coord={`${files[index + 1]}${(index % 3) + 4}`}
+                    />
+                    <span className="tarot__reading">
+                      <span className="tarot__kicker">{project.category}</span>
+                      <span className="tarot__title">{project.projectTitle}</span>
+                      <span className="tarot__keywords">{project.keywords.join(' · ')}</span>
+                      <span className="tarot__link">
+                        Turn the card <span aria-hidden="true">→</span>
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </main>
+
+        <SiteFooter />
       </div>
+      <ProjectDetail project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ArcaneEyeTransition active={isRevealing} />
       <PetalCursorTrail />
     </>
   )

@@ -1,10 +1,10 @@
 import { ArcanaPage } from './ArcanaPage'
-import { Hero } from './components/Hero'
-import { Navigation } from './components/Navigation'
-import { DecorativeFrame } from './components/DecorativeFrame'
-import { OrnamentalDivider } from './components/OrnamentalDivider'
-import { PetalCursorTrail } from './components/PetalCursorTrail'
+import { AvatarScene } from './components/AvatarScene'
 import { IntroOverlay } from './components/IntroOverlay'
+import { PetalCursorTrail } from './components/PetalCursorTrail'
+import { CoffeeCup, SiteFooter, SiteHeader } from './components/SiteChrome'
+import { TarotCard } from './components/TarotCard'
+import { projects } from './data/projects'
 import './App.css'
 
 function App() {
@@ -14,160 +14,189 @@ function App() {
 
   return (
     <>
-      <div className="site-shell" id="home">
-        <Navigation />
+      <div className="site-shell">
+        <SiteHeader current="home" />
 
-      <div className="site-layout">
-        <aside className="sidebar" aria-label="Site sidebar">
-          <DecorativeFrame className="sidebar__frame" />
-          <div className="sidebar__seal" aria-hidden="true">
-            Y
-          </div>
-          <p className="sidebar__label">The little index</p>
-          <nav className="sidebar-nav" aria-label="Main navigation">
-            <a className="sidebar-nav__link sidebar-nav__link--current" href="#home">
-              <span>01</span> Home
-            </a>
-            <a className="sidebar-nav__link" href="#welcome">
-              <span>02</span> About
-            </a>
-            <a className="sidebar-nav__link sidebar-nav__link--arcana" href="/arcana">
-              <span>✦</span> Projects / Arcana
-            </a>
-            <a className="sidebar-nav__link" href="#updates">
-              <span>03</span> Diary
-            </a>
-            <a className="sidebar-nav__link" href="#news">
-              <span>04</span> Fragments
-            </a>
-          </nav>
+        <main>
+          <section className="hero" aria-labelledby="hero-title">
+            <figure className="hero__card">
+              <span className="hero__card-numeral" aria-hidden="true">
+                0
+              </span>
+              <div className="hero__scene">
+                <AvatarScene />
+              </div>
+              <figcaption className="hero__card-name">
+                The Keeper <span aria-hidden="true">·</span> Yurong
+              </figcaption>
+            </figure>
 
-          <div className="sidebar__divider" aria-hidden="true">
-            <OrnamentalDivider asset="rose-vine" className="sidebar__rose-divider" />
-          </div>
-
-          <p className="sidebar__label">Web decorations</p>
-          <div className="sidebar__decorations">
-            <img
-              className="homepage-gif sidebar__bats"
-              src="/assets/bats_gif.gif"
-              alt=""
-            />
-          </div>
-
-          <p className="sidebar__small-note">
-            A personal corner
-            <br />
-            of the old web.
-          </p>
-        </aside>
-
-        <main className="page-content">
-          <Hero />
-
-          <section className="news-note" id="news" aria-labelledby="news-title">
-            <DecorativeFrame className="news-note__frame" />
-            <div className="news-note__stamp" aria-hidden="true">
-              NEWS
-              <br />
-              FROM
-              <br />
-              THE ARCHIVE
-            </div>
-            <div>
-              <p className="eyebrow">A note from the keeper</p>
-              <h2 id="news-title">Notes from the Keeper</h2>
-              <p className="news-note__body">
-                Welcome to the first edition of Yurong&apos;s Archive! This
-                little website is a growing collection of projects, stories,
-                experiments, and things I love.
+            <div className="hero__copy">
+              <p className="eyebrow">A personal archive, laid out as a game</p>
+              <h1 id="hero-title">
+                Dear <em>visitor,</em>
+              </h1>
+              <p className="hero__lede">
+                This archive is built around one idea: finding fantasy inside
+                everyday reality. Projects, music, stories and small pieces of
+                my life are laid out here like tarot cards on a chessboard, and
+                you can read them in any order.
               </p>
-              <p className="news-note__body">
-                There are still many pages to fill, so please come back and
-                visit again. ♡
+              <p className="hero__hint">
+                <span className="hero__hint-mark" aria-hidden="true">
+                  ♘
+                </span>
+                The ivory pieces on my board are doors. Hover over one, or just
+                follow the cards below.
               </p>
+              <div className="hero__moves">
+                <a className="button button--gold" href="/arcana">
+                  Draw the Arcana <span aria-hidden="true">→</span>
+                </a>
+                <a className="button button--ghost" href="#spread">
+                  Read the spread <span aria-hidden="true">↓</span>
+                </a>
+              </div>
             </div>
-            <OrnamentalDivider asset="moon-roses" className="news-note__ornament" />
           </section>
 
-          <a className="arcana-link" href="/arcana" id="projects">
-            <DecorativeFrame className="arcana-link__frame" />
-            <span className="arcana-link__index">✦ A door to the collection ✦</span>
-            <OrnamentalDivider asset="sword" className="arcana-link__sword" />
-            <span className="arcana-link__title">Enter Projects / Arcana</span>
-            <span className="arcana-link__arrow" aria-hidden="true">
-              ↗
-            </span>
-          </a>
+          <section className="spread" id="spread" aria-labelledby="spread-title">
+            <div className="spread__cloth" aria-hidden="true" />
+            <CoffeeCup className="spread__cup spread__cup--one" />
+            <CoffeeCup className="spread__cup spread__cup--two" />
+
+            <header className="spread__heading">
+              <p className="eyebrow">Six cards, face up</p>
+              <h2 id="spread-title">The Spread</h2>
+              <p>
+                Each card is one corner of the archive. Read them in whatever
+                order you like; that is how a spread works.
+              </p>
+            </header>
+
+            <div className="spread__grid">
+              <TarotCard
+                id="about"
+                numeral="II"
+                arcana="The High Priestess"
+                piece="bishop"
+                coord="c8"
+                tone="petrol"
+                tilt={-2}
+                kicker="About the keeper"
+                title="A small hello"
+              >
+                <p>
+                  I&apos;m Yurong, a Computer Science student at UVA who loves
+                  building things, making music, and getting lost in stories.
+                </p>
+                <p>
+                  Somewhere between code, theatre, philosophy, and a little bit
+                  of magic, this archive came to life. ♡
+                </p>
+              </TarotCard>
+
+              <TarotCard
+                id="projects"
+                numeral="I"
+                arcana="The Magician"
+                piece="knight"
+                coord="e8"
+                tone="ink"
+                tilt={1.5}
+                kicker="Projects"
+                title="The Personal Arcana"
+                className="tarot--feature"
+              >
+                <p>
+                  {projects.length} works kept as Major Arcana: research,
+                  backend systems, a game, an AI tool, and sound design for the
+                  stage.
+                </p>
+                <a className="tarot__link" href="/arcana">
+                  Enter the Arcana <span aria-hidden="true">→</span>
+                </a>
+              </TarotCard>
+
+              <TarotCard
+                id="diary"
+                numeral="XVII"
+                arcana="The Star"
+                piece="rook"
+                coord="g8"
+                tone="lilac"
+                tilt={-1}
+                kicker="Fresh ink · November 9, 2026"
+                title="Latest Updates"
+              >
+                <ul className="tarot__list">
+                  <li>My little archive is finally online!</li>
+                  <li>The Arcana collection is taking shape…</li>
+                </ul>
+              </TarotCard>
+
+              <TarotCard
+                numeral="VI"
+                arcana="The Lovers"
+                piece="queen"
+                tone="ivory"
+                tilt={2}
+                kicker="A small soundtrack"
+                title="On Repeat ♫"
+              >
+                <ul className="tarot__list">
+                  <li>ATARASHII GAKKO!</li>
+                  <li>Akina Nakamori</li>
+                  <li>K-pop</li>
+                </ul>
+                <p className="tarot__aside">
+                  Somewhere between Showa nostalgia and modern chaos. These are
+                  my music preferences, not real-time listening activity.
+                </p>
+              </TarotCard>
+
+              <TarotCard
+                numeral="XVIII"
+                arcana="The Moon"
+                piece="king"
+                tone="petrol"
+                tilt={-1.5}
+                kicker="On the mind"
+                title="Current Obsessions ✧"
+              >
+                <p className="tarot__featured">Code Geass: Lelouch of the Rebellion</p>
+                <p>Currently watching with my boyfriend ♡</p>
+                <p className="tarot__aside">
+                  Also into: vintage shoujo manga, gothic fantasy, and making
+                  little things on the internet.
+                </p>
+              </TarotCard>
+
+              <TarotCard
+                id="notes"
+                numeral="IX"
+                arcana="The Hermit"
+                piece="pawn"
+                tone="ivory"
+                tilt={1}
+                kicker="A note from the keeper"
+                title="Notes from the Keeper"
+              >
+                <p>
+                  Welcome to the first edition of Yurong&apos;s Archive! This
+                  little website is a growing collection of projects, stories,
+                  experiments, and things I love.
+                </p>
+                <p>
+                  There are still many squares to fill, so please come back and
+                  visit again. ♡
+                </p>
+              </TarotCard>
+            </div>
+          </section>
         </main>
 
-        <aside className="right-rail" aria-label="Personal notes">
-          <section className="update-panel" id="updates" aria-labelledby="updates-title">
-            <DecorativeFrame className="update-panel__frame" />
-            <p className="panel-kicker">Fresh ink · 01</p>
-            <h2 id="updates-title">Latest Updates</h2>
-            <p className="update-list__date">November 9, 2026</p>
-            <ul className="update-list">
-              <li>
-                My little archive is finally online!
-              </li>
-              <li>
-                The Arcana collection is taking shape...
-              </li>
-            </ul>
-          </section>
-
-          <section className="listening-note" aria-labelledby="listening-title">
-            <DecorativeFrame className="listening-note__frame" />
-            <span className="listening-note__ornament" aria-hidden="true">
-              ♫
-            </span>
-            <p className="panel-kicker">A small soundtrack</p>
-            <h2 id="listening-title">On Repeat ♫</h2>
-            <ul className="listening-note__artists">
-              <li>ATARASHII GAKKO!</li>
-              <li>Akina Nakamori</li>
-              <li>K-pop</li>
-            </ul>
-            <p className="listening-note__caption">
-              Somewhere between Showa nostalgia and modern chaos.
-            </p>
-            <p className="listening-note__disclaimer">
-              These are my music preferences, not real-time listening activity.
-            </p>
-          </section>
-
-          <section className="interests-note" aria-labelledby="interests-title">
-            <DecorativeFrame className="interests-note__frame" />
-            <p className="panel-kicker">On the mind</p>
-            <h2 id="interests-title">Current Obsessions ✧</h2>
-            <p className="interests-note__featured">
-              Code Geass: Lelouch of the Rebellion
-            </p>
-            <p className="interests-note__caption">
-              Currently watching with my boyfriend ♡
-            </p>
-            <p className="interests-note__also">
-              Also into: vintage shoujo manga, gothic fantasy, and making
-              little things on the internet.
-            </p>
-            <img
-              className="homepage-gif interests-note__roses"
-              src="/assets/roses.gif"
-              alt=""
-            />
-            <div className="interests-note__scribble" aria-hidden="true">
-              ✧ · · · ✧
-            </div>
-          </section>
-
-        </aside>
-      </div>
-
-        <footer className="site-footer">
-          <OrnamentalDivider asset="rose" className="site-footer__divider" />
-          <p>Hand-kept on the little web · Yurong&apos;s Archive</p>
-        </footer>
+        <SiteFooter />
       </div>
       <PetalCursorTrail />
       <IntroOverlay />

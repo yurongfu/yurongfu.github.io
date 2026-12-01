@@ -1,25 +1,36 @@
+/*
+ * Colour tokens from Yurong's design system (claude.ai artifact
+ * "Design System"), kept under the same names.
+ */
 :root {
-  --dark-plum: #342039;
-  --smoky-mauve: #715575;
-  --crimson: #a83f40;
-  --sunset-orange: #f05a24;
-  --pale-lilac: #ddd1de;
-  --ink: #171316;
-  --antique-gold: #b69a60;
-  --parchment: #e8dccf;
-  --dusty-rose: #c9a7b5;
+  --gold: #b69a60;
+  --red: #a83f40;
+  --inkblack: #171316;
+  --green: #365a54;
+  --sage: #829c8a;
+  --antiquegold: #b9a67b;
+  --lilac: #d7c5dd;
+  --ivory: #f1e6d0;
+  --petrol: #305868;
+  --redpurple: #8e5264;
+  --olive: #a5ae8d;
 
-  --display: 'Cinzel Decorative', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-  --editorial: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-  --sans: Inter, 'Source Sans 3', 'Segoe UI', sans-serif;
+  /* derived shades, used only where a token needs a darker step */
+  --petrol-deep: #244654;
+  --ink-soft: #2a2327;
 
-  font-family: var(--sans);
-  font-size: 15px;
+  --serif: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --caps: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif;
+
+  --square: clamp(56px, 9vw, 120px);
+
+  font-family: var(--serif);
+  font-size: 18px;
   font-synthesis: none;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
-  color: var(--ink);
-  background: var(--ink);
+  color: var(--ivory);
+  background: var(--inkblack);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -36,17 +47,39 @@ body {
   margin: 0;
 }
 
+/* a fine printed-paper grain over everything */
+body::after {
+  content: '';
+  position: fixed;
+  z-index: 9000;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .82 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 button,
 a {
   font: inherit;
+  color: inherit;
 }
 
-a:focus-visible {
-  outline: 1px solid var(--antique-gold);
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
 
 ::selection {
-  color: var(--parchment);
-  background: var(--crimson);
+  color: var(--ivory);
+  background: var(--red);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

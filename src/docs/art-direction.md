@@ -154,3 +154,22 @@ large full-page raster backgrounds.
 The human art director controls visual design decisions. Preserve established
 assets, colors, layout decisions, and approved references. Ask before adding,
 replacing, downloading, or generating artwork or changing the visual direction.
+
+## December 2026 redesign: the tarot chessboard
+
+This direction replaces the old-web sidebar layout described above. The whole
+site is now one game: a tarot spread laid on a chessboard.
+
+- Palette: the eleven colour tokens from Yurong's design system (gold, red,
+  inkblack, green, sage, antiquegold, lilac, ivory, petrol, redpurple, olive),
+  defined in `src/index.css`.
+- Composition: the homepage opens on "0 · The Keeper", an original SVG portrait
+  of Yurong leaning over a board under a hanging lamp and lifting a queen
+  (`src/components/AvatarScene.tsx`). Her eyes follow the cursor; the ivory
+  pieces on her board are links.
+- Drawing style: flat, slightly angular shapes, muted petrol/ivory/ink colour,
+  dotted stitch lines and a printed grain, like a painted chess illustration.
+- Structure: every section of the archive is a tarot card on a checked cloth
+  ("The Spread"); every project on `/arcana` is a card whose emblem is a chess
+  piece. Navigation is the top rank of the board (a8, c8, e8, g8).
+- The opening animation (`public/intro/`) still plays before the homepage.
