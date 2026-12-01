@@ -45,7 +45,7 @@ em {
   place-items: center;
   width: 52px;
   height: 52px;
-  background: conic-gradient(var(--ivory) 25%, var(--petrol) 0 50%, var(--ivory) 0 75%, var(--petrol) 0) 0 0 / 26px 26px;
+  background: conic-gradient(var(--ivory) 25%, var(--wine) 0 50%, var(--ivory) 0 75%, var(--wine) 0) 0 0 / 26px 26px;
   border: 2px solid var(--gold);
 }
 
@@ -98,7 +98,7 @@ em {
 
 .site-nav__square:nth-child(even) {
   color: var(--ivory);
-  background: var(--petrol);
+  background: var(--wine);
 }
 
 .site-nav__square:hover,
@@ -289,10 +289,10 @@ em {
   z-index: -1;
   inset: -40%;
   background: conic-gradient(
-      var(--petrol) 25%,
-      var(--petrol-deep) 0 50%,
-      var(--petrol) 0 75%,
-      var(--petrol-deep) 0
+      #f1e6d0 25%,
+      #3d1826 0 50%,
+      #f1e6d0 0 75%,
+      #3d1826 0
     )
     0 0 / var(--square) var(--square);
   transform: rotate(-11deg);
@@ -302,7 +302,7 @@ em {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 30%, rgb(241 230 208 / 16%), transparent 55%);
+  background: radial-gradient(ellipse at 50% 30%, rgb(125 31 42 / 30%), rgb(28 10 15 / 55%) 75%);
 }
 
 .spread__cup {
@@ -372,7 +372,7 @@ em {
   --card-accent: var(--red);
   --card-line: var(--gold);
   --check-a: var(--ivory);
-  --check-b: var(--petrol);
+  --check-b: var(--wine);
   --piece-fill: var(--inkblack);
   --piece-line: var(--gold);
 
@@ -404,11 +404,11 @@ em {
 }
 
 .tarot--petrol {
-  --card-bg: var(--petrol);
+  --card-bg: #6b1d29;
   --card-ink: var(--ivory);
   --card-accent: var(--lilac);
-  --check-a: var(--sage);
-  --check-b: var(--petrol-deep);
+  --check-a: var(--ivory);
+  --check-b: #3d1826;
   --piece-fill: var(--ivory);
   --piece-line: var(--inkblack);
 }
@@ -418,7 +418,7 @@ em {
   --card-ink: var(--ivory);
   --card-accent: var(--gold);
   --check-a: var(--ink-soft);
-  --check-b: var(--green);
+  --check-b: var(--wine);
   --piece-fill: var(--gold);
   --piece-line: var(--inkblack);
   border-color: var(--gold);
@@ -731,7 +731,7 @@ em {
 .project-detail__category {
   margin: 0 0 8px;
   font-style: italic;
-  color: var(--petrol);
+  color: var(--wine);
 }
 
 .project-detail__description {
@@ -765,8 +765,8 @@ em {
 
 .project-detail__keywords li:nth-child(odd) {
   color: var(--ivory);
-  background: var(--petrol);
-  border-color: var(--petrol);
+  background: var(--wine);
+  border-color: var(--wine);
 }
 
 .project-detail__links {
@@ -788,7 +788,7 @@ em {
 .site-footer__strip {
   height: 18px;
   margin-bottom: 18px;
-  background: conic-gradient(var(--ivory) 25%, var(--petrol) 0 50%, var(--ivory) 0 75%, var(--petrol) 0) 0 0 / 18px 18px;
+  background: conic-gradient(var(--ivory) 25%, var(--wine) 0 50%, var(--ivory) 0 75%, var(--wine) 0) 0 0 / 18px 18px;
   border-block: 1px solid var(--gold);
 }
 

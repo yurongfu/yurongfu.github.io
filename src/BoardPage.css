@@ -1,7 +1,7 @@
 .board-page {
   --display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
-  --glass: rgb(23 19 22 / 42%);
-  --glass-line: rgb(241 230 208 / 22%);
+  --glass: rgb(42 14 20 / 48%);
+  --glass-line: rgb(182 154 96 / 38%);
 
   position: relative;
   width: 100%;
@@ -10,7 +10,7 @@
   min-height: 560px;
   overflow: hidden;
   color: var(--ivory);
-  background: var(--inkblack);
+  background: #1c0a0f;
 }
 
 .board-page__canvas {
@@ -34,8 +34,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 70% at 55% 55%, transparent 45%, rgb(23 19 22 / 70%) 100%),
-    linear-gradient(90deg, rgb(23 19 22 / 82%) 0%, rgb(23 19 22 / 40%) 30%, transparent 52%);
+    radial-gradient(ellipse 80% 70% at 55% 55%, transparent 45%, rgb(28 10 15 / 72%) 100%),
+    linear-gradient(90deg, rgb(28 10 15 / 80%) 0%, rgb(28 10 15 / 38%) 30%, transparent 52%);
 }
 
 /* ---------- glass controls ---------- */
@@ -167,7 +167,7 @@
 .board-hero h1 em {
   font-weight: 500;
   text-transform: none;
-  color: #e46a5c;
+  color: var(--lilac);
 }
 
 .board-hero__lede {
@@ -180,7 +180,7 @@
 
 .board-hero__red {
   font-style: italic;
-  color: #e46a5c;
+  color: var(--lilac);
 }
 
 .board-hero__ivory {
@@ -348,9 +348,9 @@
   overflow-y: auto;
   padding: 22px 26px 18px;
   background:
-    linear-gradient(160deg, rgb(241 230 208 / 14%), rgb(241 230 208 / 4%) 40%),
-    rgb(23 19 22 / 55%);
-  border: 1px solid rgb(241 230 208 / 28%);
+    linear-gradient(160deg, rgb(241 230 208 / 12%), rgb(241 230 208 / 3%) 40%),
+    rgb(42 14 20 / 60%);
+  border: 1px solid rgb(182 154 96 / 50%);
   border-radius: 24px;
   box-shadow: 0 30px 80px rgb(0 0 0 / 45%);
   backdrop-filter: blur(22px) saturate(150%);
@@ -457,7 +457,7 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #e46a5c;
+  color: var(--lilac);
 }
 
 .reading--ivory .reading__category {

@@ -17,6 +17,8 @@
 
   /* derived shades, used only where a token needs a darker step */
   --petrol-deep: #244654;
+  /* red-room velvet, a deeper step of red */
+  --wine: #6b1d29;
   --ink-soft: #2a2327;
 
   --serif: 'Cormorant Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
@@ -30,7 +32,7 @@
   font-weight: 500;
   line-height: 1.5;
   color: var(--ivory);
-  background: var(--inkblack);
+  background: #1c0a0f;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
