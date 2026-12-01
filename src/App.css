@@ -290,9 +290,9 @@ em {
   inset: -40%;
   background: conic-gradient(
       #f1e6d0 25%,
-      #35192f 0 50%,
+      #3d1826 0 50%,
       #f1e6d0 0 75%,
-      #35192f 0
+      #3d1826 0
     )
     0 0 / var(--square) var(--square);
   transform: rotate(-11deg);
@@ -302,7 +302,7 @@ em {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 30%, rgb(142 82 100 / 25%), rgb(17 10 18 / 55%) 75%);
+  background: radial-gradient(ellipse at 50% 30%, rgb(125 31 42 / 30%), rgb(28 10 15 / 55%) 75%);
 }
 
 .spread__cup {
@@ -404,11 +404,11 @@ em {
 }
 
 .tarot--petrol {
-  --card-bg: #4e2445;
+  --card-bg: #6b1d29;
   --card-ink: var(--ivory);
   --card-accent: var(--lilac);
   --check-a: var(--ivory);
-  --check-b: #35192f;
+  --check-b: #3d1826;
   --piece-fill: var(--ivory);
   --piece-line: var(--inkblack);
 }

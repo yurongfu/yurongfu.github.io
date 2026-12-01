@@ -1,6 +1,6 @@
 .board-page {
   --display: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
-  --glass: rgb(36 18 34 / 48%);
+  --glass: rgb(42 14 20 / 48%);
   --glass-line: rgb(182 154 96 / 38%);
 
   position: relative;
@@ -10,7 +10,7 @@
   min-height: 560px;
   overflow: hidden;
   color: var(--ivory);
-  background: #110a12;
+  background: #1c0a0f;
 }
 
 .board-page__canvas {
@@ -34,8 +34,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 75% 65% at 58% 58%, transparent 35%, rgb(17 10 18 / 85%) 100%),
-    linear-gradient(90deg, rgb(22 12 22 / 80%) 0%, rgb(22 12 22 / 38%) 30%, transparent 52%);
+    radial-gradient(ellipse 75% 65% at 58% 58%, transparent 35%, rgb(20 8 11 / 85%) 100%),
+    linear-gradient(90deg, rgb(28 10 15 / 80%) 0%, rgb(28 10 15 / 38%) 30%, transparent 52%);
 }
 
 /* ---------- glass controls ---------- */
@@ -110,7 +110,7 @@
 .board-top__seal {
   width: 22px;
   height: 36px;
-  fill: var(--redpurple);
+  fill: var(--red);
   stroke: var(--ivory);
   stroke-width: 3;
 }
@@ -260,7 +260,7 @@
 }
 
 .board-index__item--red .board-index__piece {
-  fill: #a8679a;
+  fill: #c8504f;
 }
 
 .board-index__item--ivory .board-index__piece {
@@ -349,7 +349,7 @@
   padding: 22px 26px 18px;
   background:
     linear-gradient(160deg, rgb(241 230 208 / 12%), rgb(241 230 208 / 3%) 40%),
-    rgb(36 18 34 / 60%);
+    rgb(42 14 20 / 60%);
   border: 1px solid rgb(182 154 96 / 50%);
   border-radius: 24px;
   box-shadow: 0 30px 80px rgb(0 0 0 / 45%);
@@ -441,7 +441,7 @@
 }
 
 .reading--red .reading__piece {
-  fill: var(--redpurple);
+  fill: var(--red);
   stroke: var(--ivory);
 }
 

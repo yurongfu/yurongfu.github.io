@@ -144,7 +144,7 @@ export function BoardPage() {
         </h1>
         <p className="board-hero__lede">
           I&apos;m Yurong. Every piece on this board holds something of mine:
-          the <span className="board-hero__red">purple lacquer</span> pieces are my
+          the <span className="board-hero__red">red lacquer</span> pieces are my
           projects, and the <span className="board-hero__ivory">ivory</span>{' '}
           pieces are the rest of me.
         </p>

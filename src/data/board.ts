@@ -3,7 +3,7 @@ import { projects, type ProjectLink } from './projects'
 
 /**
  * Everything on the homepage is a piece on one board.
- * Purple lacquer pieces are projects (the Arcana); ivory pieces hold the rest
+ * Red lacquer pieces are projects (the Arcana); ivory pieces hold the rest
  * of the archive: who Yurong is, what's new, what's on repeat.
  */
 export type BoardEntry = {
