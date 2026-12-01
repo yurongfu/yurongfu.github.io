@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import './PetalCursorTrail.css'
 import { RosePetal } from './RosePetal'
 
-const PETAL_COLORS = ['#c9a7b5', '#a83f40', '#715575', '#8e6e91']
+const PETAL_COLORS = ['#d7c5dd', '#8e5264', '#a83f40', '#b9a67b']
 const MAX_PETALS = 14
 const SPAWN_INTERVAL = 54
 

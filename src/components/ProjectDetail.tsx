@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { TarotProject } from '../data/projects'
-import { OrnamentalDivider } from './OrnamentalDivider'
+import { ChessPiece } from './ChessPiece'
 
 type ProjectDetailProps = {
   project: TarotProject | null
@@ -54,14 +54,12 @@ export function ProjectDetail({ project, onClose }: ProjectDetailProps) {
           >
             Close <span aria-hidden="true">×</span>
           </button>
+          <ChessPiece kind={project.piece} className="project-detail__piece" />
           <p className="project-detail__overline">
             {project.romanNumeral} · {project.tarotTitle}
           </p>
           <h2 id="project-detail-title">{project.projectTitle}</h2>
-          <OrnamentalDivider
-            asset="sword"
-            className="project-detail__divider"
-          />
+          <div className="project-detail__divider" aria-hidden="true" />
           <p className="project-detail__category">{project.category}</p>
           <p className="project-detail__description">{project.description}</p>
 

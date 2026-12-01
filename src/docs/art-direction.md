@@ -154,3 +154,35 @@ large full-page raster backgrounds.
 The human art director controls visual design decisions. Preserve established
 assets, colors, layout decisions, and approved references. Ask before adding,
 replacing, downloading, or generating artwork or changing the visual direction.
+
+## December 2026 redesign: the tarot chessboard
+
+This direction replaces the old-web sidebar layout described above. The whole
+site is now one game: a tarot spread laid on a chessboard.
+
+- Palette: the eleven colour tokens from Yurong's design system (gold, red,
+  inkblack, green, sage, antiquegold, lilac, ivory, petrol, redpurple, olive),
+  defined in `src/index.css`.
+- Composition: the homepage opens on "0 · The Keeper", an original SVG portrait
+  of Yurong leaning over a board under a hanging lamp and lifting a queen
+  (`src/components/AvatarScene.tsx`). Her eyes follow the cursor; the ivory
+  pieces on her board are links.
+- Drawing style: flat, slightly angular shapes, muted petrol/ivory/ink colour,
+  dotted stitch lines and a printed grain, like a painted chess illustration.
+- Structure: every section of the archive is a tarot card on a checked cloth
+  ("The Spread"); every project on `/arcana` is a card whose emblem is a chess
+  piece. Navigation is the top rank of the board (a8, c8, e8, g8).
+- The opening animation (`public/intro/`) still plays before the homepage.
+
+## Storybook revision (December 2026)
+
+The board moved from the red velvet room to an old fairy-tale book.
+
+- **Board:** one giant tarot card lies on the ground. Its printed frame (`public/scene/tarot-frame.webp`) holds the 8×8 grid, which is inked in code: a plum wash multiplied over the paper, hand-uneven ink lines and a gold rule. The banner reads "Yurong's Archive" and the oval reads "0".
+- **Backdrop:** a castle-and-dragon panorama (`public/scene/backdrop.webp`) is wrapped on a curved backdrop. The valley runs on below the card, and the top and side edges fade into the dusk colour.
+- **Dragons:** two cut-out paper dragons (`public/scene/dragon.webp`) sweep slowly across the far sky.
+- **Keeper:** the keeper card and portrait are storybook plates. The keeper card's back uses `public/scene/card-back.webp`, which also appears as the face-down deck on the All cards page.
+- **Pieces:** painted, waxed wood rather than lacquer.
+- **Grading:** the canvas gets a light sepia grade in CSS.
+- **Reading card:** a yellowed page with a double rule and a drop cap.
+- **Images:** all source images come from Jimeng. Their watermarks were patched out by mirroring the symmetric side of each card. The panorama was cropped, and a 562 px band of plain vines was cut from the frame to make it roughly 3:4.
