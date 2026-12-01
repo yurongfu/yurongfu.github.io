@@ -3,7 +3,7 @@ import { projects, type ProjectLink } from './projects'
 
 /**
  * Everything on the homepage is a piece on one board.
- * Red lacquer pieces are projects (the Arcana); ivory pieces hold the rest
+ * Crimson pieces are projects (the Arcana); ivory pieces hold the rest
  * of the archive: who Yurong is, what's new, what's on repeat.
  */
 export type BoardEntry = {
@@ -61,7 +61,7 @@ const personalEntries: BoardEntry[] = [
     category: 'About the keeper · 0, The Keeper',
     image: {
       src: '/avatar/keeper-portrait.webp',
-      alt: 'The keeper: a red-haired girl with smoky eyes lying on a checkered floor, gripping a giant red lacquer pawn.',
+      alt: 'The keeper, drawn as an old storybook plate: a red-haired girl in a wine velvet gown lying on a checkered floor, gripping a giant red pawn, castles in the dark forest behind her.',
     },
     body: [
       "I'm Yurong, a Computer Science student at UVA who loves building things, making music, and getting lost in stories.",

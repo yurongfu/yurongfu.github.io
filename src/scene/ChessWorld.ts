@@ -1,12 +1,13 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { BoardEntry } from '../data/board'
-import { buildPiece, lathe } from './pieceGeometry'
+import { buildPiece } from './pieceGeometry'
 
 /*
- * The whole homepage: a checked room, a lacquered chess set and a warm
- * flash of light. Red pieces are projects, ivory pieces are the rest of the
- * archive. Hover lifts a piece; clicking flies the camera to it.
+ * The whole homepage: a giant tarot card laid out as a chessboard, in a
+ * valley of castles and dragons, drawn like a plate from an old storybook.
+ * Red pieces are projects, ivory pieces are the rest of the archive. Hover
+ * lifts a piece; clicking flies the camera to it.
  */
 
 type Callbacks = {
@@ -30,16 +31,16 @@ const PALETTE = {
   lilac: 0xd7c5dd,
   green: 0x365a54,
   gold: 0xb69a60,
-  /* the dark of the room, a near-black wine */
-  dusk: 0x14080b,
+  /* dusk over the castle valley, a faded plum grey */
+  dusk: 0x2b2229,
 }
 
 const PIECE_SCALE = 1.18
-const DEFAULT_CAMERA = new THREE.Vector3(-1.6, 4.4, 11.6)
-const DEFAULT_TARGET = new THREE.Vector3(-1.6, 1.7, -1.2)
+const DEFAULT_CAMERA = new THREE.Vector3(-1.4, 8.6, 14.5)
+const DEFAULT_TARGET = new THREE.Vector3(-1.4, 1.9, -2.6)
 // on tall screens the board sits in the lower half, under the title
-const TALL_CAMERA = new THREE.Vector3(0, 6.6, 15)
-const TALL_TARGET = new THREE.Vector3(0, 4.3, -1.5)
+const TALL_CAMERA = new THREE.Vector3(0, 12, 19.5)
+const TALL_TARGET = new THREE.Vector3(0, 6.8, -2)
 
 export function squareToPosition(square: string) {
   const file = square.charCodeAt(0) - 97
@@ -47,76 +48,95 @@ export function squareToPosition(square: string) {
   return new THREE.Vector3(file - 3.5, 0, 4.5 - rank)
 }
 
-function checkerTexture(squares: number, light: string, dark: string, size = 1024) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const ctx = canvas.getContext('2d')!
-  const cell = size / squares
-  for (let y = 0; y < squares; y += 1) {
-    for (let x = 0; x < squares; x += 1) {
-      ctx.fillStyle = (x + y) % 2 === 0 ? light : dark
-      ctx.fillRect(x * cell, y * cell, cell, cell)
+/* the board is a tarot card: a printed frame with the 8x8 grid inked inside */
+const CARD_PX = { width: 1440, height: 1998 }
+const GRID_PX = { cx: 720, cy: 985, size: 680 }
+const UNIT_PX = GRID_PX.size / 8
+export const CARD_SIZE = { width: CARD_PX.width / UNIT_PX, depth: CARD_PX.height / UNIT_PX }
+// where the grid's centre (the world origin) sits on the card, in world units
+const CARD_OFFSET_Z = (CARD_PX.height / 2 - GRID_PX.cy) / UNIT_PX
+
+function drawBoardFace(ctx: CanvasRenderingContext2D, frame: HTMLImageElement | null) {
+  const { width, height } = CARD_PX
+  ctx.fillStyle = '#e9dccb'
+  ctx.fillRect(0, 0, width, height)
+  if (frame) ctx.drawImage(frame, 0, 0, width, height)
+
+  const { cx, cy, size } = GRID_PX
+  const cell = size / 8
+  const x0 = cx - size / 2
+  const y0 = cy - size / 2
+  // seeded wobble, so the hand-inked lines stay the same on every redraw
+  let seed = 7
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647 - 0.5
+  }
+
+  // dark squares: a plum wash printed over the paper, so its grain shows
+  ctx.save()
+  ctx.globalCompositeOperation = 'multiply'
+  for (let y = 0; y < 8; y += 1) {
+    for (let x = 0; x < 8; x += 1) {
+      if ((x + y) % 2 === 0) continue
+      ctx.fillStyle = `rgba(120, 52, 78, ${0.8 + rand() * 0.12})`
+      ctx.fillRect(x0 + x * cell + rand() * 2, y0 + y * cell + rand() * 2, cell, cell)
     }
   }
-  // a little printed grain, so the floor reads as a real surface
-  const grain = ctx.getImageData(0, 0, size, size)
-  for (let i = 0; i < grain.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 14
-    grain.data[i] += n
-    grain.data[i + 1] += n
-    grain.data[i + 2] += n
-  }
-  ctx.putImageData(grain, 0, 0)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
-  return texture
-}
+  ctx.restore()
 
-/** zigzag stripes, for the floor around the board */
-function chevronTexture(light: string, dark: string, size = 1024) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const ctx = canvas.getContext('2d')!
-  const bands = 16
-  const band = size / bands
-  const teeth = 8
-  const tooth = size / teeth
-  ctx.fillStyle = light
-  ctx.fillRect(0, 0, size, size)
-  ctx.fillStyle = dark
-  for (let b = -1; b < bands + 1; b += 2) {
+  // ink lines, slightly uneven like an engraving
+  ctx.strokeStyle = 'rgba(48, 26, 40, 0.85)'
+  ctx.lineCap = 'round'
+  for (let i = 0; i <= 8; i += 1) {
+    ctx.lineWidth = i % 8 === 0 ? 5 : 1.6
     ctx.beginPath()
-    for (let i = 0; i <= teeth; i += 1) {
-      ctx.lineTo(i * tooth, b * band + (i % 2 ? band : 0))
-    }
-    for (let i = teeth; i >= 0; i -= 1) {
-      ctx.lineTo(i * tooth, (b + 1) * band + (i % 2 ? band : 0))
-    }
-    ctx.closePath()
-    ctx.fill()
+    ctx.moveTo(x0 + i * cell + rand() * 2, y0 + rand() * 2)
+    ctx.lineTo(x0 + i * cell + rand() * 2, y0 + size + rand() * 2)
+    ctx.moveTo(x0 + rand() * 2, y0 + i * cell + rand() * 2)
+    ctx.lineTo(x0 + size + rand() * 2, y0 + i * cell + rand() * 2)
+    ctx.stroke()
   }
+  // an antique-gold rule around the grid
+  ctx.strokeStyle = 'rgba(160, 128, 76, 0.9)'
+  ctx.lineWidth = 3
+  ctx.strokeRect(x0 - 14, y0 - 14, size + 28, size + 28)
+  ctx.strokeStyle = 'rgba(48, 26, 40, 0.7)'
+  ctx.lineWidth = 1.5
+  ctx.strokeRect(x0 - 22, y0 - 22, size + 44, size + 44)
+
+  // the card's title on its banner, and its number in the oval
+  ctx.fillStyle = 'rgba(52, 28, 42, 0.92)'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = '600 58px Cinzel, "Trajan Pro", Georgia, serif'
+  ctx.fillText("YURONG'S ARCHIVE", cx, 1752)
+  ctx.font = '600 64px Cinzel, "Trajan Pro", Georgia, serif'
+  ctx.fillText('0', cx, 220)
+}
+
+function boardTexture(onReady: () => void) {
+  const canvas = document.createElement('canvas')
+  canvas.width = CARD_PX.width
+  canvas.height = CARD_PX.height
+  const ctx = canvas.getContext('2d')!
+  drawBoardFace(ctx, null)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
-  return texture
-}
-
-/** a hanging drape: a plane rippled into deep folds */
-function drapeGeometry(width: number, height: number, folds: number, depth = 0.28) {
-  const geometry = new THREE.PlaneGeometry(width, height, folds * 12, 8)
-  const position = geometry.attributes.position
-  for (let i = 0; i < position.count; i += 1) {
-    const x = position.getX(i)
-    const y = position.getY(i)
-    const u = (x / width + 0.5) * folds * Math.PI * 2
-    // folds deepen toward the floor, like heavy fabric
-    const fall = 0.75 + 0.25 * (0.5 - y / height)
-    position.setZ(i, Math.sin(u) * depth * fall + Math.sin(u * 2.3) * depth * 0.18)
+  const image = new Image()
+  image.onload = () => {
+    const redraw = () => {
+      drawBoardFace(ctx, image)
+      texture.needsUpdate = true
+      onReady()
+    }
+    redraw()
+    // redraw once the display face has loaded, for the banner lettering
+    document.fonts?.load('600 58px Cinzel').then(redraw, () => {})
   }
-  geometry.computeVertexNormals()
-  return geometry
+  image.src = '/scene/tarot-frame.webp'
+  return texture
 }
 
 export class ChessWorld {
@@ -142,7 +162,7 @@ export class ChessWorld {
   private canvas: HTMLCanvasElement
   private callbacks: Callbacks
   private avatar: THREE.Mesh | null = null
-  private flames: { light: THREE.PointLight; flame: THREE.Mesh; base: number; seed: number }[] = []
+  private dragons: { mesh: THREE.Mesh; radius: number; y: number; speed: number; phase: number; size: number }[] = []
 
   constructor(canvas: HTMLCanvasElement, entries: BoardEntry[], callbacks: Callbacks) {
     this.canvas = canvas
@@ -151,7 +171,7 @@ export class ChessWorld {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 0.85
+    this.renderer.toneMappingExposure = 0.95
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
 
@@ -161,13 +181,12 @@ export class ChessWorld {
     pmrem.dispose()
 
     this.scene.background = new THREE.Color(PALETTE.dusk)
-    this.scene.fog = new THREE.Fog(PALETTE.dusk, 12, 30)
+    this.scene.fog = new THREE.Fog(PALETTE.dusk, 16, 40)
 
     this.buildRoom()
     this.buildLights()
     this.buildPieces(entries)
     this.loadAvatar()
-    this.buildCandles()
 
     this.camera.position.copy(this.camPos)
     this.camera.lookAt(this.camTarget)
@@ -184,79 +203,90 @@ export class ChessWorld {
   /* ---------------- scene ---------------- */
 
   private buildRoom() {
-    // the floor of the room: zigzag stripes in antique gold and ink
-    const chevron = chevronTexture('#b9a67b', '#171316')
-    chevron.repeat.set(5, 5)
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(20, 20),
-      new THREE.MeshPhysicalMaterial({ map: chevron, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
+    // the board: one giant tarot card lying on the ground, gilt on its edges
+    const thickness = 0.16
+    const face = new THREE.MeshStandardMaterial({ color: 0xd9cdbd, roughness: 0.85, map: boardTexture(() => {}) })
+    const gilt = new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.75, roughness: 0.4 })
+    const card = new THREE.Mesh(
+      new THREE.BoxGeometry(CARD_SIZE.width, thickness, CARD_SIZE.depth),
+      // box faces: +x, -x, +y (the printed face), -y, +z, -z
+      [gilt, gilt, face, gilt, gilt, gilt],
     )
-    floor.rotation.x = -Math.PI / 2
-    floor.receiveShadow = true
-    this.scene.add(floor)
+    card.position.set(0, -thickness / 2, CARD_OFFSET_Z)
+    card.receiveShadow = true
+    this.scene.add(card)
 
-    // the board itself: ivory marble and red-purple velvet
-    const board = new THREE.Mesh(
-      new THREE.PlaneGeometry(8, 8),
-      new THREE.MeshPhysicalMaterial({
-        map: checkerTexture(8, '#f1e6d0', '#3d1826'),
-        roughness: 0.3,
-        clearcoat: 0.6,
-        clearcoatRoughness: 0.2,
-      }),
-    )
-    board.rotation.x = -Math.PI / 2
-    board.position.y = 0.006
-    board.receiveShadow = true
-    this.scene.add(board)
-
-    // a gilt frame around the board
-    const gilt = new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.85, roughness: 0.3 })
-    for (const [w, d, x, z] of [
-      [8.4, 0.2, 0, -4.1],
-      [8.4, 0.2, 0, 4.1],
-      [0.2, 8, -4.1, 0],
-      [0.2, 8, 4.1, 0],
-    ]) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), gilt)
-      bar.position.set(x, 0.025, z)
-      bar.receiveShadow = true
-      this.scene.add(bar)
-    }
-
-    // red velvet drapes on every side
-    const velvet = new THREE.MeshPhysicalMaterial({
-      color: 0x5e1820,
-      roughness: 0.9,
-      sheen: 1,
-      sheenRoughness: 0.4,
-      sheenColor: new THREE.Color(0xa83f40),
-      side: THREE.DoubleSide,
+    // castles and dragons all around, painted on a curved backdrop
+    const backdrop = new THREE.MeshBasicMaterial({ color: 0xb3a7b4, side: THREE.BackSide, fog: false, toneMapped: false })
+    const radius = 34
+    const arc = Math.PI * 0.7
+    const height = (radius * arc) / (3024 / 965)
+    const sky = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 96, 1, true, Math.PI - arc / 2, arc), backdrop)
+    // the valley runs on below the card, so no ground line shows between them
+    sky.position.set(0, height / 2 - height * 0.5, 4)
+    this.scene.add(sky)
+    new THREE.TextureLoader().load('/scene/backdrop.webp', (texture) => {
+      if (this.disposed) return
+      texture.colorSpace = THREE.SRGBColorSpace
+      // seen from inside the cylinder, so mirror it back the right way round
+      texture.wrapS = THREE.RepeatWrapping
+      texture.repeat.x = -1
+      backdrop.map = texture
+      backdrop.needsUpdate = true
     })
-    const H = 11
-    const sideDrape = drapeGeometry(20, H, 22)
-    const left = new THREE.Mesh(sideDrape, velvet)
-    left.position.set(-9.6, H / 2, 0)
-    left.rotation.y = Math.PI / 2
-    const right = new THREE.Mesh(sideDrape, velvet)
-    right.position.set(9.6, H / 2, 0)
-    right.rotation.y = -Math.PI / 2
-    left.receiveShadow = right.receiveShadow = true
-    this.scene.add(left, right)
 
-    // the far drapes are drawn shut
-    const back = new THREE.Mesh(drapeGeometry(20, H, 24, 0.32), velvet)
-    back.position.set(0, H / 2, -9.5)
-    back.receiveShadow = true
-    this.scene.add(back)
+    this.buildDragons()
+  }
+
+  /** two cut-out paper dragons that circle slowly above the castles */
+  private buildDragons() {
+    const material = new THREE.MeshBasicMaterial({
+      transparent: true,
+      alphaTest: 0.05,
+      side: THREE.DoubleSide,
+      fog: false,
+      color: 0xc9b8b4,
+      toneMapped: false,
+    })
+    new THREE.TextureLoader().load('/scene/dragon.webp', (texture) => {
+      if (this.disposed) return
+      texture.colorSpace = THREE.SRGBColorSpace
+      material.map = texture
+      material.needsUpdate = true
+    })
+    const geometry = new THREE.PlaneGeometry(1, 788 / 1400)
+    for (const [size, radius, y, speed, phase] of [
+      [6, 22, 7, 0.045, 0.6],
+      [3.2, 27, 8.5, -0.03, 2.4],
+    ]) {
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.scale.setScalar(size)
+      this.scene.add(mesh)
+      this.dragons.push({ mesh, radius, y, speed, phase, size })
+    }
+  }
+
+  private flyDragons(t: number) {
+    for (const d of this.dragons) {
+      // sweep back and forth across the far sky, never behind the camera
+      const angle = Math.sin(t * d.speed * 2 + d.phase) * 0.9
+      const x = Math.sin(angle) * d.radius
+      const z = -Math.cos(angle) * d.radius + 4
+      d.mesh.position.set(x, d.y + Math.sin(t * 0.7 + d.phase) * 0.5, z)
+      d.mesh.lookAt(this.camera.position)
+      // the drawing faces left; flip it when the dragon flies right
+      const heading = Math.cos(t * d.speed * 2 + d.phase) * Math.sign(d.speed)
+      d.mesh.scale.x = d.size * (heading > 0 ? -1 : 1)
+      d.mesh.rotation.z += Math.sin(t * 0.9 + d.phase) * 0.04
+    }
   }
 
   private buildLights() {
-    this.scene.add(new THREE.HemisphereLight(0xd7c5dd, 0x14080b, 0.12))
+    this.scene.add(new THREE.HemisphereLight(0xd7c5dd, 0x2a1d26, 0.55))
 
-    // one pool of warm light on the board; the room falls away into dark
-    const key = new THREE.SpotLight(0xffd9a8, 75, 30, Math.PI / 7.5, 0.8, 1.6)
-    key.position.set(1.5, 11, 5)
+    // warm lamplight on the card, like reading by a candle
+    const key = new THREE.SpotLight(0xffd9a6, 55, 45, Math.PI / 5.5, 0.9, 1.5)
+    key.position.set(2, 13, 6)
     key.target.position.set(0, 0, -0.5)
     key.castShadow = true
     key.shadow.mapSize.set(2048, 2048)
@@ -264,84 +294,31 @@ export class ChessWorld {
     key.shadow.radius = 6
     this.scene.add(key, key.target)
 
-    // a faint lilac moonlight from behind, to edge the lacquer
-    const rim = new THREE.DirectionalLight(PALETTE.lilac, 0.7)
-    rim.position.set(-6, 6, -8)
-    this.scene.add(rim)
-  }
-
-  /** gilt candelabra at the board's corners, the only other light in the room */
-  private buildCandles() {
-    const gilt = new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.9, roughness: 0.28 })
-    const wax = new THREE.MeshStandardMaterial({ color: PALETTE.ivory, roughness: 0.6 })
-    const fire = new THREE.MeshBasicMaterial({ color: 0xffc77a, toneMapped: false })
-    const stem = lathe([
-      [0, 0],
-      [0.34, 0],
-      [0.34, 0.06],
-      [0.18, 0.14],
-      [0.08, 0.3],
-      [0.06, 1.6],
-      [0.12, 1.66],
-      [0.08, 1.74],
-      [0.06, 2.2],
-      [0.2, 2.26],
-      [0.22, 2.32],
-      [0, 2.32],
-    ])
-    const candle = new THREE.CylinderGeometry(0.07, 0.075, 0.5, 20)
-    const flameGeometry = new THREE.ConeGeometry(0.045, 0.16, 12)
-    for (const [x, z] of [
-      [-4.9, -4.9],
-      [4.9, -4.9],
-      [-5.8, 3.2],
-      [5.8, 3.2],
-    ]) {
-      const group = new THREE.Group()
-      const base = new THREE.Mesh(stem, gilt)
-      base.castShadow = true
-      const c = new THREE.Mesh(candle, wax)
-      c.position.y = 2.57
-      const flame = new THREE.Mesh(flameGeometry, fire)
-      flame.position.y = 2.92
-      const light = new THREE.PointLight(0xffb366, 6, 7, 2)
-      light.position.y = 3
-      group.add(base, c, flame, light)
-      group.position.set(x, 0, z)
-      this.scene.add(group)
-      this.flames.push({ light, flame, base: light.intensity, seed: Math.random() * 10 })
-    }
-  }
-
-  private flickerCandles(t: number) {
-    for (const f of this.flames) {
-      const n = Math.sin(t * 9 + f.seed) * 0.5 + Math.sin(t * 23 + f.seed * 2) * 0.3
-      f.light.intensity = f.base * (0.85 + n * 0.12)
-      f.flame.scale.set(1, 1 + n * 0.15, 1)
-    }
+    // cool moonlight from the backdrop's moon, behind and to the right
+    const moon = new THREE.DirectionalLight(0xcfc3e0, 0.8)
+    moon.position.set(5, 9, -12)
+    this.scene.add(moon)
   }
 
   private buildPieces(entries: BoardEntry[]) {
+    // painted, waxed wood: soft sheen rather than lacquer gloss
     const red = new THREE.MeshPhysicalMaterial({
-      color: 0x8c1f29,
-      roughness: 0.14,
-      metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.06,
-      sheen: 0.2,
-      sheenColor: new THREE.Color(0xc9a7b5),
+      color: 0x7d2330,
+      roughness: 0.48,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.45,
     })
     const ivory = new THREE.MeshPhysicalMaterial({
-      color: PALETTE.ivory,
-      roughness: 0.22,
-      clearcoat: 1,
-      clearcoatRoughness: 0.1,
+      color: 0xd9c4a0,
+      roughness: 0.55,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.5,
     })
     const ink = new THREE.MeshPhysicalMaterial({
-      color: 0x1a1417,
-      roughness: 0.2,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
+      color: 0x2a1b25,
+      roughness: 0.5,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.45,
     })
 
     for (const entry of entries) {
@@ -378,15 +355,15 @@ export class ChessWorld {
    * standing at the far edge of the board. Clicking it opens the About card.
    */
   private loadAvatar() {
-    const width = 3.8
-    const height = width * (4 / 3)
+    const width = 4.4
+    const height = width * 1.5
     const edge = new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.85, roughness: 0.3 })
-    const back = new THREE.MeshPhysicalMaterial({ color: PALETTE.redpurple, roughness: 0.4, clearcoat: 0.8 })
-    const face = new THREE.MeshPhysicalMaterial({ color: 0xe8e2da, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.2, fog: false })
+    const back = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 })
+    const face = new THREE.MeshStandardMaterial({ color: 0xe8e0d6, roughness: 0.75, fog: false })
     // box faces: +x, -x, +y, -y, +z (front), -z (back)
     const card = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.05), [edge, edge, edge, edge, face, back])
     card.castShadow = true
-    card.position.set(0.3, height / 2 + 0.15, -5.1)
+    card.position.set(0.3, height / 2 + 0.15, -6.6)
     card.rotation.set(-0.06, -0.12, 0.015)
     card.userData.base = card.position.y
     card.userData.id = 'about'
@@ -395,7 +372,7 @@ export class ChessWorld {
 
     // a soft warm light on the card, like a gallery spot
     const spot = new THREE.SpotLight(0xffe0bc, 22, 14, Math.PI / 7, 0.7, 1.4)
-    spot.position.set(1.5, 7.5, -1)
+    spot.position.set(1.5, 8.5, -1.5)
     spot.target = card
     this.scene.add(spot)
 
@@ -405,6 +382,12 @@ export class ChessWorld {
       texture.anisotropy = 8
       face.map = texture
       face.needsUpdate = true
+    })
+    new THREE.TextureLoader().load('/scene/card-back.webp', (texture) => {
+      if (this.disposed) return
+      texture.colorSpace = THREE.SRGBColorSpace
+      back.map = texture
+      back.needsUpdate = true
     })
   }
 
@@ -539,7 +522,7 @@ export class ChessWorld {
     )
     this.camera.lookAt(this.camTarget)
 
-    if (!this.reducedMotion) this.flickerCandles(t)
+    if (!this.reducedMotion || t < 0.1) this.flyDragons(this.reducedMotion ? 0 : t)
     if (this.avatar && !this.reducedMotion) {
       this.avatar.position.y = this.avatar.userData.base + Math.sin(t * 0.8) * 0.06
     }

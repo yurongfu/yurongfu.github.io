@@ -287,22 +287,17 @@ em {
 .spread__cloth {
   position: absolute;
   z-index: -1;
-  inset: -40%;
-  background: conic-gradient(
-      #f1e6d0 25%,
-      #3d1826 0 50%,
-      #f1e6d0 0 75%,
-      #3d1826 0
-    )
-    0 0 / var(--square) var(--square);
-  transform: rotate(-11deg);
+  inset: 0;
+  /* the cards are laid out in the valley of castles from the board */
+  background: url('/scene/backdrop.webp') 50% 35% / cover no-repeat;
+  filter: sepia(0.2) saturate(0.85);
 }
 
 .spread__cloth::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 30%, rgb(125 31 42 / 30%), rgb(28 10 15 / 55%) 75%);
+  background: radial-gradient(ellipse at 50% 30%, rgb(43 34 41 / 25%), rgb(30 21 28 / 72%) 80%);
 }
 
 .spread__cup {
@@ -322,6 +317,40 @@ em {
   bottom: 22px;
   left: 3%;
   transform: rotate(-30deg);
+}
+
+.spread__deck {
+  position: absolute;
+  z-index: 0;
+  top: 10px;
+  right: 1.5%;
+  width: clamp(64px, 8vw, 104px);
+  aspect-ratio: 2 / 3;
+  transform: rotate(14deg);
+}
+
+.spread__deck,
+.spread__deck::before,
+.spread__deck::after {
+  background: url('/scene/card-back.webp') center / cover;
+  border-radius: 5px;
+  box-shadow: 0 6px 16px rgb(10 5 10 / 45%);
+}
+
+.spread__deck::before,
+.spread__deck::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.spread__deck::before {
+  transform: translate(-5px, 4px) rotate(-6deg);
+}
+
+.spread__deck::after {
+  transform: translate(-9px, 9px) rotate(-12deg);
 }
 
 .spread--arcana .spread__cup--one {

@@ -70,6 +70,8 @@
   #skip-main:hover,#skip-main:focus-visible{opacity:1}
   .stage.blooming{cursor:default}.stage.blooming .cursor{opacity:0}
   @media (max-aspect-ratio:1/1){.final-illustration{object-position:78% center}}
+  /* old storybook paper: a faint yellowed grain and foxed edges over everything, matching the board */
+  body::after{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 55%,rgba(120,88,52,.35) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .66 0 0 0 0 .5 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>

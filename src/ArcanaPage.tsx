@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { ArcaneEyeTransition } from './components/ArcaneEyeTransition'
 import { PetalCursorTrail } from './components/PetalCursorTrail'
 import { ProjectDetail } from './components/ProjectDetail'
-import { CoffeeCup, SiteFooter, SiteHeader } from './components/SiteChrome'
+import { SiteFooter, SiteHeader } from './components/SiteChrome'
 import { TarotFace, type CardTone } from './components/TarotCard'
 import { projects, type TarotProject } from './data/projects'
 import { useArcaneEyeReveal } from './hooks/useArcaneEyeReveal'
@@ -38,7 +38,8 @@ export function ArcanaPage() {
 
           <section className="spread spread--arcana" aria-label="Project cards">
             <div className="spread__cloth" aria-hidden="true" />
-            <CoffeeCup className="spread__cup spread__cup--one" />
+            {/* the rest of the deck, face down, waiting to be drawn */}
+            <span className="spread__deck" aria-hidden="true" />
 
             <ul className="spread__grid spread__grid--arcana">
               {projects.map((project, index) => (
